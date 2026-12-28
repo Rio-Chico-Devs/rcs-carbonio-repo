@@ -11,7 +11,7 @@ import seo  # noqa: E402
 
 D = pathlib.Path(__file__).resolve().parent.parent / 'nuovo-sito'
 # foto: misure del file grande e di quello leggero (-m)
-FOTO = {'industria': ((1100, 703), (1001, 640)), 'drone': ((1100, 665), (700, 423)), 'vela': ((539, 900), (400, 668)), 'sport': ((1600, 1067), (960, 640))}
+FOTO = {'industria': ((1100, 703), (880, 563)), 'drone': ((1100, 665), (700, 423)), 'vela': ((539, 900), (400, 668)), 'sport': ((1600, 1067), (840, 560))}
 # prodotti: (forma, titolo, uso, misure da precaricare nel configuratore)
 SETTORI = {
     'industria': dict(

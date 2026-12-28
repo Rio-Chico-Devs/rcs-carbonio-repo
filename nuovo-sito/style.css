@@ -5,12 +5,15 @@
 /* Teko e' stretto e basso: nei due file e' gia' ingrandito del 132% (tools/teko.py). Farlo qui con size-adjust non basta, i Safari meno recenti lo ignorano */
 @font-face{font-family:Teko;font-weight:500;font-display:swap;src:url(fonts/teko-v23-latin-500.woff2)}
 @font-face{font-family:Teko;font-weight:600 700;font-display:swap;src:url(fonts/teko-v23-latin-600.woff2)}
-:root{--vh:1vh;color-scheme:light;color-scheme:only light;--font:Inter;--titoli:Teko,Inter,system-ui,sans-serif;--carta:#f7f9fa;--ink:#2b3741;--testo:#414d58;--soft:#55616c;--blu:#0069a7;--linea:#dfe5ea;--fondo:#ebf0f3;--g:clamp(16px,4vw,48px);--basso:env(safe-area-inset-bottom,0px);--alto:env(safe-area-inset-top,0px)}
+/* Riserve larghe come i caratteri veri: mentre si caricano la pagina non salta */
+@font-face{font-family:Riserva;src:local(Arial),local(ArialMT),local(Roboto),local(Roboto-Regular),local("Liberation Sans");size-adjust:106%}
+@font-face{font-family:"Riserva titoli";src:local("Arial Bold"),local(Arial-BoldMT),local("Roboto Bold"),local(Roboto-Bold),local("Liberation Sans Bold");size-adjust:96%}
+:root{--vh:1vh;color-scheme:light;color-scheme:only light;--font:Inter;--titoli:Teko,"Riserva titoli",system-ui,sans-serif;--carta:#f7f9fa;--ink:#2b3741;--testo:#414d58;--soft:#55616c;--blu:#0069a7;--linea:#dfe5ea;--fondo:#ebf0f3;--g:clamp(16px,4vw,48px);--basso:env(safe-area-inset-bottom,0px);--alto:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
 /* svh = schermo con le barre del browser aperte; dove manca ci pensa dati.js */
 @supports(height:1svh){:root{--vh:1svh}}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--carta);color:var(--ink);font:16px/1.5 var(--font),system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;padding-bottom:calc(92px + var(--basso));-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--carta);color:var(--ink);font:16px/1.5 var(--font),Riserva,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;padding-bottom:calc(92px + var(--basso));-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ol{margin:0;padding:0}h1,h2{letter-spacing:-.03em;line-height:1.06;text-wrap:balance}h1{font-size:clamp(34px,5.2vw,64px)}h2{font-size:clamp(28px,3.6vw,46px)}
 a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:auto}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--blu);outline-offset:2px}
@@ -42,7 +45,7 @@ section{padding:calc(88px + var(--alto)) var(--g) 0;max-width:1440px;margin:auto
 .scelta [aria-pressed=true]{background:#fff;box-shadow:0 0 0 2px var(--blu),0 8px 20px #1b344a1f}
 .pannello{margin:0 var(--g);padding:20px;border-radius:28px;display:grid;gap:14px}
 .pannello h2{font-size:26px}.testa p{color:var(--soft);margin-top:4px}
-#campi{display:grid;gap:8px}
+#campi{display:grid;gap:8px}#campi:empty{min-height:280px} /* posto dei campi del tubo dritto, scritti da app.js */
 .campo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .campo .num{display:flex;align-items:center;gap:5px;color:var(--soft)}
 .campo input[type=text]{width:78px;height:40px;text-align:right;border:1px solid var(--linea);border-radius:12px;background:#ffffffd9;padding:0 9px;font-weight:600;color:var(--ink)}
@@ -160,7 +163,7 @@ section.fasi{padding:0;max-width:none;position:relative}
 .voci{border-top:1px solid var(--linea)}.voci div{padding:18px 0;border-bottom:1px solid var(--linea)}.voci p{color:var(--soft);margin-top:4px;max-width:46ch}
 .forme img{aspect-ratio:1/1!important}
 /* Telefono: pagine piu' corte e i tre settori tutti in vista */
-@media(max-width:699px){.blocco{padding-top:64px}#sumisura{margin-top:36px;padding-top:150px}.tessera img{aspect-ratio:1/1}#aziende>img{display:none}.tre{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tre .tessera p{display:none}.tre .tessera h3{font-size:17px}.tre .tessera img{border-radius:18px;margin-bottom:8px}}
+@media(max-width:699px){.blocco{padding-top:64px;scroll-margin-top:calc(26px + var(--alto))}#sumisura{margin-top:36px;padding-top:150px}.tessera img{aspect-ratio:1/1}#aziende>img{display:none}.tre{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tre .tessera p{display:none}.tre .tessera h3{font-size:17px}.tre .tessera img{border-radius:18px;margin-bottom:8px}}
 @media(min-width:700px){.tre{grid-template-columns:repeat(3,minmax(0,1fr))}.tre .tessera img{aspect-ratio:4/3}}
 @media(min-width:900px){
   .testata{padding:92px var(--g) 0}.testata .cornice{height:calc(calc(var(--vh)*100) - 130px)}.testata .cornice img.r{padding:40px 60px 40px 42%}.testata .racconta{width:500px;padding:18px 30px 30px}
@@ -264,8 +267,8 @@ main:focus{outline:0}a,button,input,select,textarea,summary{scroll-margin:96px 0
 @media(min-width:900px){.pannello{max-height:calc(calc(var(--vh)*100) - 110px);overflow-y:auto;scrollbar-width:thin}}
 @media(min-width:900px) and (max-height:860px){.pannello input[type=range]{height:28px}.pannello .campo input[type=text]{height:36px}.pannello .riga{padding-block:4px}.limite{font-size:13px;line-height:1.3}}
 @media(min-width:900px){.pannello>.btn{position:sticky;bottom:0;z-index:1}}
-@media(min-width:900px) and (max-height:860px){.pannello{gap:8px;padding-block:16px}}
-@media(min-width:900px) and (max-height:760px){.pannello{padding-block:13px}.pannello .testa p{display:none}.pannello input[type=range]{height:24px}}
+@media(min-width:900px) and (max-height:860px){.pannello{gap:8px;padding-block:16px}#campi:empty{min-height:208px}}
+@media(min-width:900px) and (max-height:760px){.pannello{padding-block:13px}#campi:empty{min-height:196px}.pannello .testa p{display:none}.pannello input[type=range]{height:24px}}
 
 /* Dati legali. <mark> = dato ancora da inserire: sparisce quando lo si scrive */
 .legale{display:grid;gap:4px}.legale p{display:flex;flex-wrap:wrap;gap:2px 18px}.legale strong{color:var(--testo);font-weight:600}.legale .note{align-items:center;gap:0 20px}.legale .note a{display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
@@ -277,7 +280,7 @@ mark{padding:1px 7px;border-radius:6px;background:#ffe9a8;color:#5a4300}.ok a{co
 
 /* Immagine ferma del prodotto: c'e' da subito, il 3D la sostituisce quando e' pronto (o resta, se il browser non ha il 3D) */
 #fermo{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .35s}
-#c3d{visibility:hidden;opacity:0;transition:opacity .35s}.viva #c3d{visibility:visible;opacity:1}.viva #fermo{visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+#c3d{opacity:0;pointer-events:none;transition:opacity .35s}.gira #c3d{pointer-events:auto}.scena:not(.gira) .nota{display:none}.viva #c3d{opacity:1}.viva #fermo{visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
 @media(max-width:899px) and (min-height:540px){#fermo{top:70px;height:calc(100% - 70px)}}
 @media(min-width:900px){#fermo{top:250px;width:calc(100% - 330px);height:calc((100% - 440px)*1.109)}}
 @media(min-width:1200px){#fermo{top:170px;height:calc((100% - 360px)*1.109)}}

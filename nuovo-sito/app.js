@@ -3,9 +3,10 @@
 // I pulsanti sono gia' nell'HTML, scritti da tools/seo.py: si rifanno solo se dati.js ha prodotti diversi
 if ($$('#scelta [data-tipo]').map(b => b.dataset.tipo).join() !== Object.keys(PRODOTTI).join()) $('#scelta').innerHTML = Object.entries(PRODOTTI).map(([k, p]) => `<button type="button" data-tipo="${k}"><img src="img/p-${k}.webp" alt="" width="92" height="66">${p.nome}</button>`).join('');
 
-/* ---- Scena 3D: arriva a pagina pronta. Prima, o se il browser non ha il 3D, c'e' l'immagine ferma ---- */
-let R3 = null, scene, cam, perno, ruota, ombra, corrente, visibile = true, rx = 0, ry = 0, tx = 0, ty = 0, diviso = false, quota = 0, prima = 0, moto = 0, onda = 0, prossimo = 0;
+/* ---- Scena 3D: pesa, quindi si carica al primo gesto. Fino ad allora, o se il browser non ha il 3D, c'e' l'immagine ferma, identica ---- */
+let R3 = null, scene, cam, perno, ruota, ombra, corrente, visibile = true, rx = 0, ry = 0, tx = 0, ty = 0, diviso = false, quota = 0, prima = 0, moto = 0, onda = 0, prossimo = 0, partito = false;
 const cv = $('#c3d'), scena = $('.scena'), foto = $('#fermo');
+scena.classList.add('gira'); // si puo' ruotare: compare il suggerimento
 const crea = () => {
   R3 = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(26, 1, .1, 50); RCS.init(R3, scene);
@@ -30,14 +31,17 @@ const inquadra = () => {
 };
 // a sezioni divise i pezzi si mettono quasi in orizzontale, cosi' restano grandi
 const posa = () => { const [x, y, z] = corrente.posa; if (corrente.dividi) corrente.dividi(quota); ruota.rotation.set(x + .1 * quota, y, z - (z - .1) * quota); };
-const ferma = () => { const src = `img/g-${stato.tipo}.webp`; if (foto.getAttribute('src') !== src) { foto.src = src; foto.alt = PRODOTTI[stato.tipo].nome + ' in fibra di carbonio'; } };
+const nota = corto => { $('#nota').textContent = (corto ? 'Vista accorciata. ' : '') + 'Trascina per ruotare'; };
+const ferma = () => { nota(/tubo|conico|telescopico/.test(stato.tipo)); const src = `img/g-${stato.tipo}.webp`; if (foto.getAttribute('src') !== src) { foto.src = src; foto.alt = PRODOTTI[stato.tipo].nome + ' in fibra di carbonio'; } };
+// l'immagine ferma mostra le misure di partenza: con altre misure il 3D serve subito
+const daFoto = () => stato.fin === 'lucida' && PRODOTTI[stato.tipo].campi.every(f => stato.v[stato.tipo][f.k] === f.val);
 const modello = () => {
-  if (!R3 || R3.getContext().isContextLost()) return ferma();
+  if (!R3 || R3.getContext().isContextLost()) { ferma(); if (!daFoto()) presto(); return; }
   if (corrente) { ruota.remove(corrente.group); RCS.libera(corrente.group); }
   corrente = RCS.build(stato.tipo, val(), stato.fin); ruota.add(corrente.group);
   scena.classList.toggle('parti', !!corrente.dividi); $('#dividi').textContent = diviso ? 'Unisci sezioni' : 'Dividi sezioni';
   perno.rotation.set(0, 0, 0); posa(); ruota.updateMatrixWorld(true);
-  $('#nota').textContent = corrente.accorciato ? 'Vista accorciata. Trascina per ruotare' : 'Trascina per ruotare';
+  nota(corrente.accorciato);
   inquadra(); muovi();
 };
 const disegna = () => { perno.rotation.set(rx, ry + onda, 0); R3.render(scene, cam); };
@@ -53,12 +57,13 @@ const giro = t => {
   if (moto || quota !== meta || Math.abs(tx - rx) + Math.abs(ty - ry) > .001) { prima = t; muovi(); }
 };
 const muovi = () => { if (!prossimo && R3) prossimo = requestAnimationFrame(giro); };
+// si puo' trascinare anche mentre il 3D sta arrivando: parte gia' girato
+let giu = null;
+cv.addEventListener('pointerdown', e => { giu = [e.clientX, e.clientY, tx, ty]; moto = 0; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!giu) return; ty = giu[3] + (e.clientX - giu[0]) * .009; tx = Math.max(-1.2, Math.min(1.2, giu[2] + (e.clientY - giu[1]) * .006)); muovi(); });
+cv.addEventListener('pointerup', () => giu = null);
+cv.addEventListener('pointercancel', () => { if (giu) [, , tx, ty] = giu; giu = null; muovi(); }); // il dito stava scorrendo la pagina
 const ascolta = () => {
-  let giu = null;
-  cv.addEventListener('pointerdown', e => { giu = [e.clientX, e.clientY, tx, ty]; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => { if (!giu) return; ty = giu[3] + (e.clientX - giu[0]) * .009; tx = Math.max(-1.2, Math.min(1.2, giu[2] + (e.clientY - giu[1]) * .006)); muovi(); });
-  cv.addEventListener('pointerup', () => giu = null);
-  cv.addEventListener('pointercancel', () => { if (giu) [, , tx, ty] = giu; giu = null; muovi(); }); // il dito stava scorrendo la pagina
   new ResizeObserver(() => { perno.rotation.set(0, 0, 0); perno.updateMatrixWorld(true); inquadra(); disegna(); }).observe(cv);
   new IntersectionObserver(e => { visibile = e[e.length - 1].isIntersecting; muovi(); }).observe(cv);
   document.addEventListener('visibilitychange', muovi);
@@ -69,9 +74,11 @@ const ascolta = () => {
 const carica = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 const pausa = () => new Promise(ok => setTimeout(ok)); // tra un lavoro pesante e l'altro passano tocchi e scorrimento
 const avvia = async () => {
-  try { await carica('three.min.js'); await pausa(); await carica('models.js'); await pausa(); crea(); await pausa(); modello(); ascolta(); scena.classList.add('viva'); } catch (e) { R3 = null; }
+  if (partito) return; partito = true;
+  try { await carica('three.min.js'); await pausa(); await carica('models.js'); await pausa(); crea(); await pausa(); modello(); ascolta(); scena.classList.add('viva'); } catch (e) { R3 = null; scena.classList.remove('gira'); }
 };
-document.readyState === 'complete' ? avvia() : addEventListener('load', () => setTimeout(avvia, 100));
+const presto = () => document.readyState === 'complete' ? avvia() : addEventListener('load', avvia, { once: true });
+['pointerdown', 'pointermove', 'touchstart', 'wheel', 'scroll', 'keydown'].forEach(e => addEventListener(e, avvia, { passive: true, once: true }));
 
 /* ---- Pannello ---- */
 const aggiorna = () => {
