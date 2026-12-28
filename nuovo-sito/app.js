@@ -39,7 +39,8 @@ if (R3) {
   let giu = null;
   cv.addEventListener('pointerdown', e => { giu = [e.clientX, e.clientY, tx, ty]; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { if (!giu) return; ty = giu[3] + (e.clientX - giu[0]) * .009; tx = Math.max(-1.2, Math.min(1.2, giu[2] + (e.clientY - giu[1]) * .006)); sporco = true; });
-  ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => giu = null));
+  cv.addEventListener('pointerup', () => giu = null);
+  cv.addEventListener('pointercancel', () => { if (giu) [, , tx, ty] = giu; giu = null; }); // il dito stava scorrendo la pagina
   const ro = new ResizeObserver(() => { perno.rotation.set(0, 0, 0); perno.updateMatrixWorld(true); inquadra(); }); ro.observe(cv);
   const io = new IntersectionObserver(e => { visibile = e[0].isIntersecting; }); io.observe(cv);
   const giro = t => {
@@ -63,7 +64,7 @@ const riempi = r => r.style.setProperty('--p', (r.value - r.min) / (r.max - r.mi
 const apri = tipo => {
   stato.tipo = tipo; const p = PRODOTTI[tipo], v = stato.v[tipo];
   $('#nome').textContent = p.nome; $('#desc').textContent = p.desc;
-  $('#campi').innerHTML = p.campi.map(f => { const a = `data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v[f.k]}" aria-label="${f.nome}"`; return `<div class="campo"><span>${f.nome}</span><span class="num"><input type="number" inputmode="decimal" ${a}><span class="u">${f.u}</span></span><input type="range" ${a}></div>`; }).join('');
+  $('#campi').innerHTML = p.campi.map(f => { const a = `data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v[f.k]}" aria-label="${f.nome}"`; return `<div class="campo"><span>${f.nome}<span class="un">, ${f.u}</span></span><span class="num"><button type="button" class="piu" data-passo="-1" aria-label="Diminuisci: ${f.nome}">−</button><input type="number" inputmode="decimal" ${a}><button type="button" class="piu" data-passo="1" aria-label="Aumenta: ${f.nome}">+</button><span class="u">${f.u}</span></span><input type="range" ${a}></div>`; }).join('');
   $$('#campi input[type=range]').forEach(riempi);
   $$('[data-tipo]').forEach(b => { const on = b.dataset.tipo === tipo; b.setAttribute('aria-pressed', on); if (on) { const s = $('#scelta'); s.scrollTo({ left: b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2, behavior: fermo ? 'auto' : 'smooth' }); } });
   tx = ty = 0; ricalcola();
@@ -76,10 +77,15 @@ const imposta = (e, fine) => {
   i.closest('.campo').querySelectorAll('input').forEach(x => { if (x !== i || fine) x.value = n; if (x.type === 'range') riempi(x); });
   ricalcola();
 };
+// se il dito stava scorrendo la pagina, il cursore toccato torna al suo valore
+let tocco = null; const c0 = $('#campi');
+c0.addEventListener('pointerdown', e => { tocco = e.target.type === 'range' ? [e.target, stato.v[stato.tipo][e.target.dataset.k]] : null; });
+c0.addEventListener('pointercancel', () => { if (!tocco) return; const [i, n] = tocco; tocco = null; requestAnimationFrame(() => { i.value = n; i.dispatchEvent(new Event('change', { bubbles: true })); }); });
 $('#campi').addEventListener('input', e => imposta(e)); $('#campi').addEventListener('change', e => imposta(e, true));
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tipo) apri(b.dataset.tipo);
+  if (b.dataset.passo) { const i = b.parentElement.querySelector('input'); i.value = +(parseFloat(i.value || 0) + b.dataset.passo * i.step).toFixed(2); i.dispatchEvent(new Event('change', { bubbles: true })); }
   if (b.dataset.fin) { stato.fin = b.dataset.fin; ricalcola(); }
 });
 

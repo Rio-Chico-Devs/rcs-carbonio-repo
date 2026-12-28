@@ -8,7 +8,8 @@ SRC = pathlib.Path(__file__).resolve().parent.parent / 'nuovo-sito'
 OUT = pathlib.Path(sys.argv[1])
 shutil.copytree(SRC, OUT, dirs_exist_ok=True)
 
-PONTE = '''<script>{
+PONTE = '''<style>@media(max-width:899px){.top .tel{margin-right:62px}}</style>
+<script>{
 const h = document.querySelector('.top .tel'), b = document.createElement('button');
 b.className = 'tondo'; b.id = 'full'; b.setAttribute('aria-label', 'Schermo intero');
 b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';

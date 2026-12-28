@@ -72,7 +72,7 @@ SETTORI = {
 }
 e = html.escape
 base = (D / 'settori.html').read_text(encoding='utf8')
-corpo = re.search(r'<body>.*?(?=<main>)', base, re.S)[0].replace('aria-current="page"', 'aria-current="true"')
+corpo = re.search(r'<body>.*?(?=<main )', base, re.S)[0].replace('aria-current="page"', 'aria-current="true"')
 piede = re.search(r'<footer>.*?</footer>', base, re.S)[0]
 
 
@@ -100,7 +100,7 @@ for k, s in SETTORI.items():
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
-{corpo}<main>
+{corpo}<main id="contenuto" tabindex="-1">
 <section class="testata">
   <div class="cornice">
     <img class="on{' r' if s['r'] else ''}" src="img/{s['img']}" alt="{e(s['alt'])}">

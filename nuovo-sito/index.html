@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="salta" href="#contenuto">Vai al contenuto</a>
 <svg hidden>
   <symbol id="i-prodotti" viewBox="0 0 24 24"><path d="M4 15.5 15.5 4a3 3 0 0 1 4.5 4.5L8.5 20A3 3 0 0 1 4 15.500Z"/><circle cx="6.200" cy="17.800" r="1"/></symbol>
   <symbol id="i-settori" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
@@ -29,11 +30,11 @@
 </header>
 <nav class="tab vetro" aria-label="Pagine"><a href="index.html" data-conf class="qui" aria-current="page"><svg><use href="#i-prodotti"/></svg>Prodotti</a><a href="settori.html"><svg><use href="#i-settori"/></svg>Settori</a><a href="azienda.html"><svg><use href="#i-azienda"/></svg>Azienda</a><a href="preventivo.html" data-conf><svg><use href="#i-preventivo"/></svg>Preventivo</a></nav>
 
-<main>
+<main id="contenuto" tabindex="-1">
 <section id="prodotti">
   <div class="intro">
     <h1>Tubi in carbonio, su misura</h1>
-    <p>Dal prototipo alla grande serie, per le aziende. Scegli la forma, imposta le misure, chiedi il preventivo.</p>
+    <p>Dal prototipo alla grande serie, per le aziende. <span>Scegli la forma, imposta le misure, chiedi il preventivo.</span></p>
   </div>
   <div class="scena">
     <canvas id="c3d" role="img" aria-label="Anteprima 3D del prodotto scelto"></canvas>
