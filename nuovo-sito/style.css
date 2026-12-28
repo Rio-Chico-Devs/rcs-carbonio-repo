@@ -164,8 +164,7 @@ section.fasi{padding:0;max-width:none;position:relative}
 }
 .lead+.tessere{margin-top:28px}
 @media(max-width:899px) and (max-height:700px){.testata h1{font-size:24px}.testata p{font-size:15px;margin:6px 0 12px}.testata .racconta{padding:6px 18px 16px}.testata .cornice img.r{padding:14px 16px 236px}}
-/* Atleti: ultima schermata della storia */
-.cornice img.atleta{object-position:50% 30%}
-@media(max-width:899px){.anni a{padding:0 6px}}
-@media(max-width:389px){.anni{margin-inline:-12px}.anni a{padding:0 5px;font-size:13px}}
-@media(min-width:900px){.cornice img.atleta{object-position:100% 40%}.anni a{padding:0 11px}}
+/* Atleti: sezione a parte, sotto la storia */
+#atleti .btn{margin-top:24px}#atleti>img{object-position:50% 25%;height:clamp(300px,46svh,440px)}
+@media(pointer:coarse){#atleti{scroll-snap-align:start}}
+@media(min-width:900px){#atleti>img{height:min(680px,calc(100svh - 150px))}.a-fasi footer{margin-top:60px}}
