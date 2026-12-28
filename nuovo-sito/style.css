@@ -269,3 +269,6 @@ main:focus{outline:0}a,button,input,select,textarea,summary{scroll-margin:96px 0
 .legale{display:grid;gap:4px}.legale p{display:flex;flex-wrap:wrap;gap:2px 18px}.legale strong{color:var(--testo);font-weight:600}.legale .note{align-items:center;gap:0 20px}.legale .note a{display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
 mark{padding:1px 7px;border-radius:6px;background:#ffe9a8;color:#5a4300}.ok a{color:var(--blu);text-decoration:underline}
 .testo{max-width:720px;margin:auto;padding:calc(104px + var(--alto)) var(--g) 0}.testo h1{font-size:clamp(34px,5vw,52px)}.testo .lead{margin-top:10px}.testo h2{font-size:26px;margin-top:36px;scroll-margin-top:100px}.testo p:not(.lead){margin-top:10px;color:var(--testo);line-height:1.6}.testo p a{color:var(--blu);text-decoration:underline;text-underline-offset:3px}
+/* Stacco tra menu e titolo: 28px su telefono, come nelle altre pagine */
+@media(max-width:899px){#prodotti{padding-top:calc(101px + var(--alto))}#settori{padding-top:calc(101px + var(--alto))}}
+@media(max-width:380px) and (max-height:539px){#prodotti{padding-top:calc(94px + var(--alto))}.scena{height:clamp(100px,calc(100svh - 384px),400px)}}
