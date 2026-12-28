@@ -2,10 +2,9 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>RCS Carbonio, nuovo sito</title>
-<meta name="claude:search" content="Prototipo del nuovo sito RCS Carbonio: una sola pagina bianca in stile vetro, pensata per il telefono. Si sceglie un tubo o una piastra in fibra di carbonio, si impostano le misure con anteprima 3D e si arriva alla richiesta di preventivo già compilata.">
+<title>RCS Carbonio: tubi e piastre in carbonio su misura</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Tubi e piastre in fibra di carbonio su misura per sport, aerospace, nautica e industria. Scegli la forma, imposta le misure e chiedi il preventivo.">
+<meta name="description" content="Tubi e piastre in fibra di carbonio su misura. Scegli la forma, imposta le misure e chiedi il preventivo.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,23 +14,15 @@
   <symbol id="i-azienda" viewBox="0 0 24 24"><path d="M4 20V10l5 3v-3l5 3V5h6v15Z"/></symbol>
   <symbol id="i-preventivo" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></symbol>
   <symbol id="i-tel" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3Z"/></symbol>
-  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
 </svg>
 
 <header class="top vetro">
-  <a class="logo" href="#prodotti" aria-label="RCS Carbonio, inizio"><img src="img/logo.webp" alt="RCS Carbonio" width="68" height="34"></a>
-  <nav aria-label="Principale"><a href="#prodotti">Prodotti</a><a href="#settori">Settori</a><a href="#azienda">Azienda</a></nav>
-  <button id="full" class="tondo" aria-label="Schermo intero" hidden><svg><use href="#i-full"/></svg></button>
+  <a class="logo" href="index.html" aria-label="RCS Carbonio, inizio"><img src="img/logo.webp" alt="RCS Carbonio" width="68" height="34"></a>
+  <nav aria-label="Principale"><a href="index.html" data-conf class="qui" aria-current="page">Prodotti</a><a href="settori.html">Settori</a><a href="azienda.html">Azienda</a></nav>
   <a class="tondo tel" href="tel:+390434185232" aria-label="Chiama 0434 185232"><svg><use href="#i-tel"/></svg></a>
-  <a class="btn cta" href="#preventivo">Preventivo</a>
+  <a class="btn cta" href="preventivo.html" data-conf>Preventivo</a>
 </header>
-
-<nav class="tab vetro" aria-label="Sezioni">
-  <a href="#prodotti"><svg><use href="#i-prodotti"/></svg>Prodotti</a>
-  <a href="#settori"><svg><use href="#i-settori"/></svg>Settori</a>
-  <a href="#azienda"><svg><use href="#i-azienda"/></svg>Azienda</a>
-  <a href="#preventivo"><svg><use href="#i-preventivo"/></svg>Preventivo</a>
-</nav>
+<nav class="tab vetro" aria-label="Pagine"><a href="index.html" data-conf class="qui" aria-current="page"><svg><use href="#i-prodotti"/></svg>Prodotti</a><a href="settori.html"><svg><use href="#i-settori"/></svg>Settori</a><a href="azienda.html"><svg><use href="#i-azienda"/></svg>Azienda</a><a href="preventivo.html" data-conf><svg><use href="#i-preventivo"/></svg>Preventivo</a></nav>
 
 <main>
 <section id="prodotti">
@@ -50,50 +41,22 @@
     <div class="riga"><span>Finitura</span>
       <div class="seg" role="group" aria-label="Finitura"><button data-fin="lucida">Lucida</button><button data-fin="opaca">Opaca</button></div></div>
     <div class="riga peso"><span>Peso stimato</span><strong id="peso"></strong></div>
-    <a class="btn largo" href="#preventivo">Chiedi il preventivo</a>
+    <a class="btn largo" href="preventivo.html" data-conf>Chiedi il preventivo</a>
   </div>
 </section>
 
-<section id="settori">
-  <h2>Dove finiscono i nostri tubi</h2>
-  <div class="seg" id="settoriNav" role="group" aria-label="Scegli il settore"></div>
-  <div class="nastro" id="nastro" tabindex="0" aria-label="Settori"></div>
-</section>
-
-<section id="azienda">
-  <div class="foto"><img src="img/azienda.webp" alt="Graziano Rusalen in officina con un tubo in carbonio" loading="lazy">
-    <div class="vetro didascalia"><h2>Produciamo a Sarone, dal 2005</h2>
-    <p>RCS nasce dalla ventennale esperienza di Graziano Rusalen nei materiali compositi. Ogni pezzo parte da una richiesta precisa: ne valutiamo la fattibilità, poi lo produciamo su misura.</p></div></div>
-  <ol class="storia" id="storia"></ol>
-</section>
-
-<section id="preventivo">
-  <div class="mod">
-    <form class="vetro" id="modulo">
-      <h2>Chiedi un preventivo</h2>
-      <div class="riepilogo"><img id="rImg" alt="" width="76" height="60"><div><strong id="rNome"></strong><span id="rDati"></span></div><a href="#prodotti">Modifica</a></div>
-      <div class="due"><label>Nome e cognome<input id="f-nome" name="nome" autocomplete="name" required></label>
-      <label>Email<input id="f-email" name="email" type="email" autocomplete="email" required></label></div>
-      <div class="due"><label>Quantità<input id="f-qta" name="qta" type="number" min="1" inputmode="numeric" value="1"></label>
-      <label>Azienda (facoltativa)<input id="f-az" name="azienda" autocomplete="organization"></label></div>
-      <label>Note<textarea id="f-note" name="note" rows="3" placeholder="Uso previsto, tolleranze, lavorazioni"></textarea></label>
-      <label class="ok"><input id="f-ok" type="checkbox" required><span>Ho letto l'informativa privacy e acconsento al trattamento dei dati.</span></label>
-      <button class="btn largo">Invia richiesta</button>
-      <p id="esito" role="status"></p>
-    </form>
-    <div class="contatti">
-      <h2>Oppure parliamone</h2>
-      <a href="tel:+390434185232">0434 185232</a>
-      <a href="mailto:grazianorusalen@live.it">grazianorusalen@live.it</a>
-      <a href="https://maps.app.goo.gl/YvM6tNvkMZ1qeHrK8" target="_blank" rel="noopener">Via Santissima 5/D, Sarone (PN)</a>
-      <p>Lunedì – venerdì<br>8:00–12:00 e 13:30–17:30</p>
-    </div>
+<section id="sumisura">
+  <div class="vetro">
+    <h2>Non trovi il prodotto giusto tra quelli che vedi?</h2>
+    <p>Nessun problema, contattaci pure per discutere su come creare i tuoi componenti in carbonio fatti su misura!</p>
+    <a class="btn" href="preventivo.html#p=custom">Contattaci</a>
   </div>
 </section>
 </main>
 <footer><span>© 2026 RCS Carbonio</span><span>Privacy</span><span>Cookie</span></footer>
 <script src="three.min.js"></script>
 <script src="models.js"></script>
+<script src="dati.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

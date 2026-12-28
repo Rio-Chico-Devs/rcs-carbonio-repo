@@ -59,7 +59,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .carta.r3d>img{height:66%;object-fit:contain;padding:14px}
 .carta .vetro{position:absolute;left:10px;right:10px;bottom:10px;padding:18px;border-radius:24px}
 .carta h3{font-size:26px;letter-spacing:-.02em;line-height:1.1}.carta p{margin:6px 0 12px;color:#333d46}
-.vai{display:flex;flex-wrap:wrap;gap:6px}.vai button{min-height:44px;padding:0 15px;border-radius:99px;background:#ffffffd9;box-shadow:0 0 0 1px #10161c1a;font-weight:600;font-size:15px;color:var(--blu)}.vai button:hover{background:#fff}
+.vai{display:flex;flex-wrap:wrap;gap:6px}.vai a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:99px;background:#ffffffd9;box-shadow:0 0 0 1px #10161c1a;font-weight:600;font-size:15px;color:var(--blu)}.vai a:hover{background:#fff}
 
 #azienda{padding-top:calc(84px + var(--alto))}.foto{position:relative;border-radius:32px;overflow:hidden}.foto>img{width:100%;height:clamp(480px,calc(100svh - 190px),640px);object-fit:cover;object-position:76% 0}
 .didascalia{position:absolute;left:10px;right:10px;bottom:10px;padding:20px;border-radius:24px;max-width:520px}.didascalia h2{font-size:clamp(26px,3vw,38px)}.didascalia p{margin-top:10px;color:#333d46}
@@ -72,7 +72,7 @@ form{width:100%;max-width:600px;padding:20px;border-radius:30px;display:grid;gap
 form.vetro{background:linear-gradient(160deg,#ffffffe0,#ffffffb8)}
 label{display:grid;gap:5px;font-weight:500;font-size:15px}form input:not([type=checkbox]),textarea{width:100%;min-height:48px;padding:10px 14px;border:1px solid #c9d2da;border-radius:14px;background:#ffffffe6;font-size:16px;font-weight:400}textarea{resize:vertical}::placeholder{color:#6b7680}
 .due{display:grid;gap:14px}.ok{grid-template-columns:24px minmax(0,1fr);gap:10px;font-weight:400}.ok input{width:22px;height:22px;accent-color:var(--blu);margin:0}
-.riepilogo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px 10px 8px;border-radius:18px;background:#fff}.riepilogo img{object-fit:contain}.riepilogo span{display:block;font-size:14px;color:var(--soft)}.riepilogo a{color:var(--blu);font-weight:600;padding:10px 0}
+.riepilogo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px 10px 8px;border-radius:18px;background:#fff}.riepilogo img{object-fit:contain;border-radius:10px}.riepilogo span{display:block;font-size:14px;color:var(--soft)}.riepilogo a{color:var(--blu);font-weight:600;padding:10px 0}
 #esito:empty{display:none}#esito{font-weight:500}
 .contatti{width:100%;max-width:600px;padding:22px;border-radius:30px;background:#fff;display:grid;gap:4px}.contatti h2{font-size:26px;margin-bottom:8px}.contatti a{padding:9px 0;font-size:18px;font-weight:600;color:var(--blu);overflow-wrap:anywhere}.contatti p{color:var(--soft);margin-top:6px}
 footer{display:flex;flex-wrap:wrap;gap:6px 22px;padding:24px var(--g);color:var(--soft);font-size:14px}footer span:first-child{margin-right:auto}
@@ -95,7 +95,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 22px;padding:24px var(--g);color:var(
 @media(max-width:899px){
   .seg button{padding:0 12px;font-size:15px}
   .didascalia{padding:16px 18px}.didascalia p{font-size:15px}
-  #preventivo{padding-top:40px}.mod{padding-top:calc(76px + var(--alto))}
+  .mod{padding-top:calc(76px + var(--alto))}
 }
 /* Mobile: il 3D resta in vista mentre si regolano le misure */
 @media(max-width:899px) and (min-height:640px){
@@ -104,3 +104,12 @@ footer{display:flex;flex-wrap:wrap;gap:6px 22px;padding:24px var(--g);color:var(
   .intro{position:relative;z-index:3}
 }
 @media(min-width:900px) and (max-width:1200px){.scelta button{font-size:13px}}
+/* Componenti su disegno, sotto la hero */
+#sumisura{max-width:none;margin-top:48px;padding:210px 10px 10px;background:url(img/componenti.webp) 50% 0/cover}
+#sumisura .vetro{max-width:720px;padding:24px 22px;border-radius:30px;background:linear-gradient(160deg,#ffffffe6,#ffffffb8)}
+#sumisura p{margin:12px 0 20px;font-size:18px;color:#333d46}#sumisura .btn{min-height:52px;padding:0 30px}
+#preventivo{padding-top:0}form h1,.didascalia h1{font-size:clamp(28px,3vw,38px)}
+#settori>h1{margin:0 var(--g) 18px;font-size:clamp(28px,3.6vw,46px)}
+main{min-height:calc(100svh - 170px)}
+@view-transition{navigation:auto}
+@media(min-width:900px){#sumisura{padding:90px var(--g)}#sumisura .vetro{padding:40px}.mod{padding-top:130px}main{min-height:calc(100svh - 70px)}}
