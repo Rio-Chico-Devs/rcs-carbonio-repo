@@ -1,5 +1,11 @@
-@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(fonts/geist-latin-variabile.woff2)}
-:root{color-scheme:light;--font:Geist;--ink:#10161c;--soft:#55606b;--blu:#0073b7;--linea:#dfe5ea;--fondo:#f3f6f8;--g:clamp(16px,4vw,48px);--basso:env(safe-area-inset-bottom,0px);--alto:env(safe-area-inset-top,0px)}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-v20-latin-regular.woff2)}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-v20-latin-500.woff2)}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-v20-latin-600.woff2)}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(fonts/inter-v20-latin-700.woff2)}
+/* Teko e' stretto e basso: ingrandito qui, cosi' le dimensioni dei titoli restano quelle del resto del sito */
+@font-face{font-family:Teko;font-weight:500;font-display:swap;size-adjust:132%;ascent-override:80%;descent-override:18%;line-gap-override:0%;src:url(fonts/teko-v23-latin-500.woff2)}
+@font-face{font-family:Teko;font-weight:600 700;font-display:swap;size-adjust:132%;ascent-override:80%;descent-override:18%;line-gap-override:0%;src:url(fonts/teko-v23-latin-600.woff2)}
+:root{color-scheme:light;--font:Inter;--titoli:Teko,Inter,system-ui,sans-serif;--ink:#10161c;--soft:#55606b;--blu:#0073b7;--linea:#dfe5ea;--fondo:#f3f6f8;--g:clamp(16px,4vw,48px);--basso:env(safe-area-inset-bottom,0px);--alto:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:0}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--font),system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + var(--basso));-webkit-tap-highlight-color:transparent}
@@ -174,3 +180,7 @@ section.fasi{padding:0;max-width:none;position:relative}
   #atleti{--aperto:min(calc(75svh - 130px),480px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:56px;align-items:center}.a-fasi footer{margin-top:60px}
   .pannelli{gap:14px}.pannelli button{border-radius:32px}.pannelli span{left:16px;bottom:16px;padding:12px 20px}
 }
+
+/* Titoli e numeri in Teko, testi in Inter: i font del sito precedente */
+h1,h2,h3,.tabella dd,.fase b,.peso strong{font-family:var(--titoli);font-weight:600;letter-spacing:0}
+h1,h2{line-height:1.03}h3,.tabella dd{font-weight:500;line-height:1.1}
