@@ -35,7 +35,7 @@ s = (OUT / 'settori.js').read_text(encoding='utf8').replace('index.html', 'home.
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#f7f9fa}body{box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}iframe{display:block;border:0;width:100%;height:100%}</style></head>
 <body><iframe title="Sito RCS Carbonio" src="about:blank"></iframe><script>{
-const pagine = ['home', 'settori', 'industria', 'aerospace', 'nautica', 'sport', 'azienda', 'preventivo'], f = document.querySelector('iframe'); let conf = '';
+const pagine = ['home', 'settori', 'industria', 'aerospace', 'nautica', 'sport', 'azienda', 'preventivo', 'privacy'], f = document.querySelector('iframe'); let conf = '';
 const mostra = () => { const p = location.hash.slice(1); f.contentWindow.location.replace(new URL((pagine.includes(p) ? p : 'home') + '.html' + conf, location.href.split('#')[0])); };
 addEventListener('hashchange', mostra);
 addEventListener('message', e => {
