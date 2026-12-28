@@ -1,7 +1,8 @@
 // Pagina Preventivo
 {
 const mostra = () => {
-  const su = stato.tipo === 'custom', d = su ? 'Descrivi nelle note il pezzo che ti serve' : dati();
+  const su = stato.tipo === 'custom', s = { industria: 'industria', aerospace: 'aerospace e droni', nautica: 'nautica', sport: 'articoli sportivi' }[new URLSearchParams(location.hash.slice(1)).get('s')],
+    d = su ? (s ? `Settore ${s}. ` : '') + 'Descrivi il pezzo nelle note' : dati();
   $('#rNome').textContent = su ? 'Componente su misura' : PRODOTTI[stato.tipo].nome;
   $('#rDati').textContent = d[0].toUpperCase() + d.slice(1);
   $('#rImg').src = su ? 'img/componenti.webp' : `img/p-${stato.tipo}.webp`;

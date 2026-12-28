@@ -2,9 +2,14 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Preventivo e contatti | RCS Carbonio</title>
+<title>Preventivo tubi e componenti in carbonio per aziende | RCS</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Chiedi un preventivo a RCS Carbonio o contattaci per telefono ed email.">
+<meta name="description" content="Chiedi un preventivo per tubi e componenti in fibra di carbonio su misura: prototipi, piccole serie e forniture continuative.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Preventivo tubi e componenti in carbonio per aziende | RCS">
+<meta property="og:description" content="Chiedi un preventivo per tubi e componenti in fibra di carbonio su misura: prototipi, piccole serie e forniture continuative.">
+<meta property="og:image" content="img/industria.webp">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -30,10 +35,12 @@
     <form class="vetro" id="modulo">
       <h1>Chiedi un preventivo</h1>
       <div class="riepilogo"><img id="rImg" alt="" width="76" height="60"><div><strong id="rNome"></strong><span id="rDati"></span></div><a href="index.html" data-conf>Modifica</a></div>
+      <label>Azienda<input id="f-az" name="azienda" autocomplete="organization" placeholder="Se sei un privato, lascia vuoto"></label>
       <div class="due"><label>Nome e cognome<input id="f-nome" name="nome" autocomplete="name" required></label>
       <label>Email<input id="f-email" name="email" type="email" autocomplete="email" required></label></div>
-      <div class="due"><label>Quantità<input id="f-qta" name="qta" type="number" min="1" inputmode="numeric" value="1"></label>
-      <label>Azienda (facoltativa)<input id="f-az" name="azienda" autocomplete="organization"></label></div>
+      <div class="due"><label>Tipo di fornitura<select id="f-tipo" name="fornitura"><option>Prototipo</option><option selected>Serie, ordine singolo</option><option>Fornitura continuativa</option></select></label>
+      <label>Quantità (pezzi)<input id="f-qta" name="qta" type="number" min="1" inputmode="numeric" required></label></div>
+      <label>Disegno tecnico (facoltativo)<input id="f-file" name="disegno" type="file" accept=".pdf,.step,.stp,.dxf,.dwg,.stl,.jpg,.png"></label>
       <label>Note<textarea id="f-note" name="note" rows="3" placeholder="Uso previsto, tolleranze, lavorazioni"></textarea></label>
       <label class="ok"><input id="f-ok" type="checkbox" required><span>Ho letto l'informativa privacy e acconsento al trattamento dei dati.</span></label>
       <button class="btn largo">Invia richiesta</button>
