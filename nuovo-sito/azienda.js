@@ -12,7 +12,7 @@ const segui = () => {
 addEventListener('scroll', segui, { passive: true }); addEventListener('resize', () => { segui(); misura(); }); segui();
 document.fonts?.ready.then(misura);
 // le altre foto della storia si caricano dopo la prima
-const carica = () => foto.forEach(f => { if (f.dataset.src) { f.src = f.dataset.src; delete f.dataset.src; } });
+const carica = () => $('.cornice').classList.add('pronte');
 document.readyState === 'complete' ? carica() : addEventListener('load', carica);
 }
 // Atleti: il pannello toccato si apre, gli altri si stringono

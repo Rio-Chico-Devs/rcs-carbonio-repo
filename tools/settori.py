@@ -1,15 +1,21 @@
-# Genera le pagine dei singoli settori in nuovo-sito/: python3 tools/settori.py
+# Genera le pagine dei singoli settori in nuovo-sito/ e i dati SEO di tutto il sito: python3 tools/settori.py
 # Per aggiungere un settore basta una voce in SETTORI. Menu e piè di pagina arrivano da settori.html.
 import html
 import json
 import pathlib
 import re
+import sys
+
+sys.dont_write_bytecode = True
+import seo  # noqa: E402
 
 D = pathlib.Path(__file__).resolve().parent.parent / 'nuovo-sito'
+# foto: misure del file grande e di quello leggero (-m)
+FOTO = {'industria': ((1100, 703), (1001, 640)), 'drone': ((1100, 665), (700, 423)), 'vela': ((539, 900), (400, 668)), 'sport': ((1600, 1067), (960, 640))}
 # prodotti: (forma, titolo, uso, misure da precaricare nel configuratore)
 SETTORI = {
     'industria': dict(
-        voce='Industria', nome='Industria e automazione', breve='Rulli, bracci robotici, cilindri', img='industria.webp', alt='Tecnico in officina con un tubo in carbonio di grande diametro', r=False,
+        voce='Industria', nome='Industria e automazione', breve='Rulli, bracci robotici, cilindri', img='industria', alt='Tecnico in officina con un tubo in carbonio di grande diametro', r=False,
         title='Rulli e tubi in carbonio per l’industria su misura | RCS',
         desc='Rulli in carbonio, tubi per bracci robotici, cilindri e particolari su disegno per macchinari e automazione. Dal prototipo alla serie.',
         h1='Rulli e tubi in carbonio per l’industria', lead='Parti in movimento più leggere hanno meno inerzia: le macchine accelerano meglio e si sollecitano meno.',
@@ -24,7 +30,7 @@ SETTORI = {
              ('Il carbonio resiste a solventi e agenti chimici?', 'Dipende soprattutto dalla resina e dalla finitura. Indicaci nella richiesta sostanze, temperature e tempi di contatto, così valutiamo la soluzione adatta.'),
              ('Potete replicare un pezzo che oggi è in metallo?', 'Partiamo dal disegno o dal pezzo esistente e valutiamo se conviene. Spesso la geometria va rivista per sfruttare il carbonio invece di copiare il metallo.')]),
     'aerospace': dict(
-        voce='Aerospace', nome='Aerospace e droni', breve='Bracci, telai, aste di comando', img='drone.webp', alt='Drone con bracci e piastre in fibra di carbonio', r=True,
+        voce='Aerospace', nome='Aerospace e droni', breve='Bracci, telai, aste di comando', img='drone', alt='Drone con bracci e piastre in fibra di carbonio', r=True,
         title='Tubi in carbonio per droni e aerospace su misura | RCS',
         desc='Bracci per multirotori, telai per ala fissa, aste di comando, carrelli e supporti in fibra di carbonio per chi costruisce droni e velivoli leggeri.',
         h1='Tubi in carbonio per droni e aerospace', lead='Ogni grammo risparmiato sulla struttura diventa autonomia o carico utile.',
@@ -40,7 +46,7 @@ SETTORI = {
              ('Meglio un tubo tondo o ovale?', 'Il tondo lavora allo stesso modo in tutte le direzioni ed è il più semplice da fissare. L’ovale può ridurre la resistenza all’aria in una direzione. Lo scegliamo insieme in base al telaio.'),
              ('Mi serve documentazione per un impiego aeronautico: come faccio?', 'Scrivilo subito nella richiesta, con la norma o il capitolato da rispettare. Valutiamo la fattibilità prima di preparare il preventivo.')]),
     'nautica': dict(
-        voce='Nautica', nome='Nautica', breve='Alberi, boma, tangoni', img='vela.webp', alt='Barca a vela con albero e boma in fibra di carbonio', r=True,
+        voce='Nautica', nome='Nautica', breve='Alberi, boma, tangoni', img='vela', alt='Barca a vela con albero e boma in fibra di carbonio', r=True,
         title='Alberi, boma e tangoni in carbonio per cantieri | RCS',
         desc='Alberi, boma, tangoni, bompressi e assi timone in fibra di carbonio su misura per cantieri navali, velerie e costruttori.',
         h1='Alberi e tubi in carbonio per la nautica', lead='Meno peso in alto e nessuna ruggine: il carbonio lavora bene anche nell’ambiente salino.',
@@ -55,7 +61,7 @@ SETTORI = {
              ('Quali dati servono per un albero o un tangone?', 'Lunghezza, piano velico o carico previsto, attacchi e attrezzatura da montare. Se hai il disegno del progettista, allegalo alla richiesta.'),
              ('Lavorate con cantieri per forniture ripetute?', 'Sì. Una volta approvato il primo pezzo, le specifiche restano la base per le produzioni successive.')]),
     'sport': dict(
-        voce='Sport', nome='Articoli sportivi', breve='Bastoni, pagaie, telai', img='sport.webp', alt='Atleta in gara con bastoni in fibra di carbonio', r=False,
+        voce='Sport', nome='Articoli sportivi', breve='Bastoni, pagaie, telai', img='sport', alt='Atleta in gara con bastoni in fibra di carbonio', r=False,
         title='Tubi in carbonio per attrezzature sportive | RCS',
         desc='Tubi in carbonio per bastoni da sci e skiroll, pagaie, telai e attrezzi. Forniture su misura per produttori di articoli sportivi.',
         h1='Tubi in carbonio per attrezzature sportive', lead='Forniamo tubi ai produttori di attrezzature, sviluppati anche con gli atleti che li usano in gara.',
@@ -77,14 +83,16 @@ piede = re.search(r'<footer>.*?</footer>', base, re.S)[0]
 
 
 def tessera(k, s):
-    return f'''    <a class="tessera{' r' if s['r'] else ''}" href="{k}.html"><img src="img/{s['img']}" alt="" loading="lazy"><h3>{s['nome']}</h3><p>{s['breve']}</p></a>'''
+    w, h = FOTO[s['img']][1]
+    return f'''    <a class="tessera{' r' if s['r'] else ''}" href="{k}.html"><img src="img/{s['img']}-m.webp" alt="" loading="lazy" width="{w}" height="{h}"><h3>{s['nome']}</h3><p>{s['breve']}</p></a>'''
 
 
 for k, s in SETTORI.items():
     prev = f'preventivo.html#p=custom&amp;s={k}'
-    ld = [{'@context': 'https://schema.org', '@type': 'Service', 'name': s['h1'], 'description': s['desc'], 'areaServed': 'IT', 'provider': {'@type': 'LocalBusiness', 'name': 'RCS Carbonio', 'telephone': '+39 0434 185232'}},
+    ld = [{'@context': 'https://schema.org', '@type': 'Service', 'name': s['h1'], 'description': s['desc'], 'areaServed': 'IT', 'url': seo.SITO + f'/{k}.html', 'provider': {'@type': 'Organization', '@id': seo.ID, 'name': 'RCS Carbonio', 'url': seo.SITO + '/'}},
           {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': d, 'acceptedAnswer': {'@type': 'Answer', 'text': r}} for d, r in s['faq']]}]
     nl = '\n'
+    w, h = FOTO[s['img']][0]
     (D / f'{k}.html').write_text(f'''<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -92,21 +100,17 @@ for k, s in SETTORI.items():
 <title>{e(s['title'])}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="{e(s['desc'])}">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="it_IT">
-<meta property="og:title" content="{e(s['title'])}">
-<meta property="og:description" content="{e(s['desc'])}">
-<meta property="og:image" content="img/{s['img']}">
+<!-- seo --><!-- /seo -->
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 {corpo}<main id="contenuto" tabindex="-1">
 <section class="testata">
   <div class="cornice">
-    <img class="on{' r' if s['r'] else ''}" src="img/{s['img']}" alt="{e(s['alt'])}">
+    <img class="on{' r' if s['r'] else ''}" src="img/{s['img']}.webp" alt="{e(s['alt'])}" width="{w}" height="{h}" fetchpriority="high">
     <div class="racconta vetro">
       <a class="indietro" href="settori.html">Tutti i settori</a>
-      <h1>{s['h1']}</h1>
+      <h1>{re.sub(r' (per|e|in) ', r' \1&nbsp;', s['h1'])}</h1>
       <p>{s['lead']}</p>
       <a class="btn" href="{prev}">Chiedi una fornitura</a>
     </div>
@@ -124,7 +128,7 @@ for k, s in SETTORI.items():
   <h2>Parti da un prodotto</h2>
   <p class="lead">Scegline uno: si apre in 3D con misure di esempio, che puoi cambiare.</p>
   <div class="tessere forme">
-{nl.join(f'    <a class="tessera r" href="index.html#p={p}&amp;{e(q)}"><img src="img/p-{p}.webp" alt="" loading="lazy"><h3>{t}</h3><p>{m}</p></a>' for p, t, m, q in s['prodotti'])}
+{nl.join(f'    <a class="tessera r" href="index.html#p={p}&amp;{e(q)}"><img src="img/p-{p}.webp" alt="" loading="lazy" width="280" height="200"><h3>{t}</h3><p>{m}</p></a>' for p, t, m, q in s['prodotti'])}
   </div>
 </section>
 
@@ -155,4 +159,5 @@ for k, s in SETTORI.items():
 </body>
 </html>
 ''', encoding='utf8')
+seo.scrivi({k: s['nome'] for k, s in SETTORI.items()})
 print('Pagine create:', ', '.join(SETTORI))

@@ -1,6 +1,6 @@
 // Prodotti e configurazione, condivisi da tutte le pagine
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const nf = (n, d = 1) => n.toLocaleString('it-IT', { maximumFractionDigits: d });
+const nf = (n, d = 1) => n.toLocaleString('it-IT', { maximumFractionDigits: d, useGrouping: false });
 const DENSITA = 1.55; // g/cm³, valore tipico: da confermare in officina
 
 /* ---- Contenuti: aggiungere o togliere un modulo = una riga qui ---- */
@@ -48,3 +48,13 @@ const ricorda = () => {
 };
 if (!leggi(location.hash)) try { leggi(sessionStorage.getItem('rcs') || ''); } catch (e) {}
 ricorda();
+
+/* ---- Tutte le pagine ---- */
+// Senza svh (iPhone prima di iOS 15.4, Android vecchi) l'altezza visibile la misura il sito
+if (!(window.CSS && CSS.supports('height:1svh'))) document.documentElement.style.setProperty('--vh', innerHeight / 100 + 'px');
+// Toccare nel menu la pagina in cui si e' gia' riporta in cima, senza ricaricarla
+document.addEventListener('click', e => {
+  const a = e.target.closest('.top a, .tab a'), via = u => u.host + u.pathname.replace(/index\.html$/, '');
+  if (!a || !a.host || via(a) !== via(location) || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault(); scrollTo({ top: 0, behavior: fermo ? 'auto' : 'smooth' });
+});

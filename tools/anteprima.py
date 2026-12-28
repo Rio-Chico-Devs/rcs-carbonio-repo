@@ -6,7 +6,7 @@ import sys
 
 SRC = pathlib.Path(__file__).resolve().parent.parent / 'nuovo-sito'
 OUT = pathlib.Path(sys.argv[1])
-shutil.copytree(SRC, OUT, dirs_exist_ok=True)
+shutil.copytree(SRC, OUT, dirs_exist_ok=True, ignore=shutil.ignore_patterns('prove', 'robots.txt', 'sitemap.xml', 'geist*', 'LICENZA-GEIST*'))
 
 PONTE = '''<style>@media(max-width:899px){.top .tel{margin-right:62px}}</style>
 <script>{
@@ -16,6 +16,7 @@ b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 
 if (document.fullscreenEnabled) h.before(b);
 b.onclick = () => parent.postMessage({ schermo: 1 }, '*');
 document.addEventListener('click', e => {
+  if (e.defaultPrevented) return;
   const a = e.target.closest('a[href]'), m = a && a.getAttribute('href').match(/^([a-z]+)\\.html(#.*)?$/);
   if (m) { e.preventDefault(); parent.postMessage({ vai: m[1], conf: m[2] || '' }, '*'); }
 });
