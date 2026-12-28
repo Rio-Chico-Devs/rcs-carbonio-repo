@@ -8,7 +8,27 @@ SRC = pathlib.Path(__file__).resolve().parent.parent / 'nuovo-sito'
 OUT = pathlib.Path(sys.argv[1])
 shutil.copytree(SRC, OUT, dirs_exist_ok=True)
 
-PONTE = '''<script>{
+PONTE = '''<style>
+@font-face{font-family:Manrope;font-weight:200 800;src:url(prove/font/manrope.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(prove/font/inter-regular.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(prove/font/inter-500.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(prove/font/inter-600.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(prove/font/inter-700.woff2)}
+#car{font-weight:600;font-size:17px}#carte{position:fixed;z-index:30;top:calc(78px + var(--alto));left:50%;translate:-50%;width:min(300px,calc(100% - 20px));padding:8px;border-radius:26px;background:#fffffff2}#carte[hidden]{display:none}
+#carte button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:0 16px;border-radius:19px;font-size:20px;font-weight:600}#carte small{font:400 13px system-ui,sans-serif;color:var(--soft)}#carte [aria-pressed=true]{background:#0073b71a;color:var(--blu)}
+</style>
+<script>{
+// Confronto tra font: solo nell'anteprima
+const F = [['Geist', 'consigliato'], ['Manrope', 'più morbido'], ['Inter', 'quello di prima']], c = document.createElement('button'), m = document.createElement('div');
+const usa = n => { document.documentElement.style.setProperty('--font', n); m.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === n)); try { localStorage.setItem('font', n); } catch (e) {} };
+c.id = 'car'; c.className = 'tondo'; c.textContent = 'Aa'; c.setAttribute('aria-label', 'Prova un altro font'); m.id = 'carte'; m.className = 'vetro'; m.hidden = true;
+m.innerHTML = F.map(([n, d]) => `<button data-f="${n}" style="font-family:${n}">${n}<small>${d}</small></button>`).join('');
+document.querySelector('.top .tel').before(c); document.body.append(m);
+c.onclick = () => { m.hidden = !m.hidden; }; m.onclick = e => { const b = e.target.closest('button'); if (b) usa(b.dataset.f); };
+document.addEventListener('click', e => { if (!m.contains(e.target) && e.target !== c) m.hidden = true; });
+let s = 'Geist'; try { s = localStorage.getItem('font') || s; } catch (e) {} usa(F.some(f => f[0] === s) ? s : 'Geist');
+}</script>
+<script>{
 const h = document.querySelector('.top .tel'), b = document.createElement('button');
 b.className = 'tondo'; b.id = 'full'; b.setAttribute('aria-label', 'Schermo intero');
 b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
@@ -27,12 +47,6 @@ for f in SRC.glob('*.html'):
     (OUT / f.name.replace('index', 'home')).write_text(t, encoding='utf8')
 s = (OUT / 'settori.js').read_text(encoding='utf8').replace('index.html', 'home.html')
 (OUT / 'settori.js').write_text(s, encoding='utf8')
-
-# Versioni da confrontare: sostituiscono la sezione solo nell'anteprima
-prove = SRC / 'prove' / 'atleti.html'
-if prove.exists():
-    az = OUT / 'azienda.html'
-    az.write_text(re.sub(r'<section class="blocco due-col" id="atleti">.*?</section>', lambda _: prove.read_text(encoding='utf8'), az.read_text(encoding='utf8'), flags=re.S), encoding='utf8')
 
 (OUT / 'index.html').write_text('''<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>RCS Carbonio, nuovo sito</title>

@@ -1,11 +1,8 @@
-@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-v20-latin-regular.woff2)}
-@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-v20-latin-500.woff2)}
-@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-v20-latin-600.woff2)}
-@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(fonts/inter-v20-latin-700.woff2)}
-:root{color-scheme:light;--ink:#10161c;--soft:#55606b;--blu:#0073b7;--linea:#dfe5ea;--fondo:#f3f6f8;--g:clamp(16px,4vw,48px);--basso:env(safe-area-inset-bottom,0px);--alto:env(safe-area-inset-top,0px)}
+@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(fonts/geist-latin-variabile.woff2)}
+:root{color-scheme:light;--font:Geist;--ink:#10161c;--soft:#55606b;--blu:#0073b7;--linea:#dfe5ea;--fondo:#f3f6f8;--g:clamp(16px,4vw,48px);--basso:env(safe-area-inset-bottom,0px);--alto:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:0}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + var(--basso));-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--font),system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + var(--basso));-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ol{margin:0;padding:0}h1,h2{letter-spacing:-.03em;line-height:1.06;text-wrap:balance}h1{font-size:clamp(34px,5.2vw,64px)}h2{font-size:clamp(28px,3.6vw,46px)}
 a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--blu);outline-offset:2px}
@@ -164,7 +161,16 @@ section.fasi{padding:0;max-width:none;position:relative}
 }
 .lead+.tessere{margin-top:28px}
 @media(max-width:899px) and (max-height:700px){.testata h1{font-size:24px}.testata p{font-size:15px;margin:6px 0 12px}.testata .racconta{padding:6px 18px 16px}.testata .cornice img.r{padding:14px 16px 236px}}
-/* Atleti: sezione a parte, sotto la storia */
-#atleti .btn{margin-top:24px}#atleti>img{object-position:50% 25%;height:clamp(300px,46svh,440px)}
+/* Atleti: pannelli sotto la storia. Quello aperto ha le proporzioni 3:4 delle foto verticali, cosi' non le taglia */
+#atleti{--aperto:min(calc(100vw - 2*var(--g) - 100px),calc(75svh - 270px),420px)}
+#atleti .lead{margin:10px 0 20px}
+.pannelli{display:flex;gap:8px;height:calc(var(--aperto)/.75)}
+.pannelli button{position:relative;flex:1 1 0;min-width:0;padding:0;border-radius:26px;overflow:hidden;background:var(--fondo);transition:flex .5s cubic-bezier(.3,.8,.3,1)}
+.pannelli [aria-pressed=true]{flex:0 0 var(--aperto)}
+.pannelli img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.pannelli span{position:absolute;left:8px;bottom:8px;padding:9px 15px;border-radius:99px;font-weight:600;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .2s}.pannelli [aria-pressed=true] span{opacity:1;transition-delay:.25s}
 @media(pointer:coarse){#atleti{scroll-snap-align:start}}
-@media(min-width:900px){#atleti>img{height:min(680px,calc(100svh - 150px))}.a-fasi footer{margin-top:60px}}
+@media(min-width:900px){
+  #atleti{--aperto:min(calc(75svh - 130px),480px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:56px;align-items:center}.a-fasi footer{margin-top:60px}
+  .pannelli{gap:14px}.pannelli button{border-radius:32px}.pannelli span{left:16px;bottom:16px;padding:12px 20px}
+}
