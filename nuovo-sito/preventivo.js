@@ -10,6 +10,7 @@ const mostra = () => {
   $('#f-note').required = su;
 };
 mostra(); addEventListener('hashchange', () => { if (leggi(location.hash)) { ricorda(); mostra(); } });
+$('#f-file').addEventListener('change', e => { $('#fNome').textContent = e.target.files[0]?.name || 'PDF, STEP, DXF o foto'; });
 /* Prototipo: l'invio va collegato in WordPress */
 $('#modulo').addEventListener('submit', e => { e.preventDefault(); $('#esito').textContent = 'Prototipo: la richiesta è completa, ma l’invio non è ancora collegato.'; });
 }

@@ -11,6 +11,9 @@ const segui = () => {
 };
 addEventListener('scroll', segui, { passive: true }); addEventListener('resize', () => { segui(); misura(); }); segui();
 document.fonts?.ready.then(misura);
+// le altre foto della storia si caricano dopo la prima
+const carica = () => foto.forEach(f => { if (f.dataset.src) { f.src = f.dataset.src; delete f.dataset.src; } });
+document.readyState === 'complete' ? carica() : addEventListener('load', carica);
 }
 // Atleti: il pannello toccato si apre, gli altri si stringono
 $$('.pannelli button').forEach((b, i, g) => b.addEventListener('click', () => g.forEach(e => e.setAttribute('aria-pressed', e === b))));

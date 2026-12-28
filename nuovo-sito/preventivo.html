@@ -41,10 +41,11 @@
       <label>Email<input id="f-email" name="email" type="email" autocomplete="email" required></label></div>
       <div class="due"><label>Tipo di fornitura<select id="f-tipo" name="fornitura"><option>Prototipo</option><option selected>Serie, ordine singolo</option><option>Fornitura continuativa</option></select></label>
       <label>Quantità (pezzi)<input id="f-qta" name="qta" type="number" min="1" inputmode="numeric" required></label></div>
-      <label>Disegno tecnico (facoltativo)<input id="f-file" name="disegno" type="file" accept=".pdf,.step,.stp,.dxf,.dwg,.stl,.jpg,.png"></label>
+      <label class="file">Disegno tecnico (facoltativo)<span class="scegli"><b>Scegli file</b><span id="fNome">PDF, STEP, DXF o foto</span></span><input id="f-file" name="disegno" type="file" accept=".pdf,.step,.stp,.dxf,.dwg,.stl,.jpg,.png"></label>
       <label>Note<textarea id="f-note" name="note" rows="3" placeholder="Uso previsto, tolleranze, lavorazioni"></textarea></label>
       <label class="ok"><input id="f-ok" type="checkbox" required><span>Ho letto l'informativa privacy e acconsento al trattamento dei dati.</span></label>
       <button class="btn largo">Invia richiesta</button>
+      <p class="dopo">Leggiamo la richiesta, valutiamo la fattibilità e ti ricontattiamo per il preventivo.</p>
       <p id="esito" role="status"></p>
     </form>
     <div class="contatti">
@@ -57,7 +58,9 @@
   </div>
 </section>
 </main>
-<footer><span>© 2026 RCS Carbonio</span><span>Privacy</span><span>Cookie</span></footer>
+<footer>
+  <div class="legale"><span>© 2026 RCS Carbonio</span><span>Privacy</span><span>Cookie</span></div>
+</footer>
 <script src="dati.js"></script>
 <script src="preventivo.js"></script>
 </body>

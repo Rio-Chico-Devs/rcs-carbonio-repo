@@ -64,7 +64,7 @@ label{display:grid;gap:5px;font-weight:500;font-size:15px}form input:not([type=c
 .riepilogo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px 10px 8px;border-radius:18px;background:#fff}.riepilogo img{object-fit:contain;border-radius:10px}.riepilogo span{display:block;font-size:14px;color:var(--soft)}.riepilogo a{color:var(--blu);font-weight:600;padding:10px 0}
 #esito:empty{display:none}#esito{font-weight:500}
 .contatti{width:100%;max-width:600px;padding:22px;border-radius:30px;background:#fff;display:grid;gap:4px}.contatti h2{font-size:26px;margin-bottom:8px}.contatti a{padding:9px 0;font-size:18px;font-weight:600;color:var(--blu);overflow-wrap:anywhere}.contatti p{color:var(--soft);margin-top:6px}
-footer{display:flex;flex-wrap:wrap;gap:6px 22px;padding:24px var(--g);color:var(--soft);font-size:14px}footer span:first-child{margin-right:auto}
+footer{padding:0 var(--g) 24px;color:var(--soft);font-size:15px}.legale{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:20px;font-size:14px}.legale span:first-child{margin-right:auto}
 
 @media(min-width:600px){.due{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:900px){
@@ -241,3 +241,14 @@ main:focus{outline:0}a,button,input,select,textarea,summary{scroll-margin:96px 0
 @media(max-width:899px) and (max-height:480px) and (orientation:landscape){
   .testata .cornice{height:calc(100svh - 146px);min-height:196px}.testata p{display:none}.testata h1{margin-bottom:8px}.anni a{min-width:44px;padding:0;text-align:center;display:grid;place-items:center}
 }
+
+/* Pie' di pagina: contatti e prossimo passo in fondo a ogni pagina */
+.piede{display:grid;gap:20px;padding:32px 0 20px;border-block:1px solid var(--linea)}.piede h2{font-size:26px;color:var(--ink)}.piede p{margin:4px 0 16px;font-size:16px}
+.piede address{display:grid;font-style:normal}.piede address a,.piede nav a{display:flex;align-items:center;min-height:44px;font-weight:600;color:var(--blu)}.piede address span{padding-top:8px}
+.piede nav{display:flex;flex-wrap:wrap;gap:0 22px}.piede nav a{font-weight:500;color:var(--testo)}
+@media(min-width:900px){.piede{grid-template-columns:1.4fr 1.2fr .6fr;gap:48px;padding:48px 0}.piede nav{display:grid;align-content:start}.piede h2{font-size:32px}}
+/* Tabelle su due colonne anche su telefono: pagine piu' corte */
+@media(min-width:350px) and (max-width:699px){.tabella{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.tabella div{align-content:start;padding:12px 0}.tabella dd{font-size:18px}}
+.file{position:relative}.scegli{display:flex;align-items:center;gap:12px;min-height:50px;margin-top:6px;padding:6px;border:1px solid #c9d2da;border-radius:14px;background:#fff}.scegli b{flex:none;padding:8px 14px;border-radius:99px;background:#0069a714;color:var(--blu);font-weight:600}.scegli span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:14px;color:var(--soft)}
+.file input[type=file]{position:absolute;inset:auto 0 0;height:50px;opacity:0;cursor:pointer}.file:focus-within .scegli{outline:3px solid var(--blu);outline-offset:2px}.dopo{font-size:14px;color:var(--soft);text-align:center}
+.piede nav a{min-width:44px}@media(max-width:899px){.a-fasi footer{margin-top:44px}}
