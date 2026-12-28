@@ -88,9 +88,9 @@ window.RCS = (() => {
       return [[sweep(path, () => v.D / 2, () => v.D / 2 - v.s, m)], false];
     },
     telescopico(v, m) {
-      const L = Math.min(v.L, v.D * 4), passo = L * (.12 + .78 * v.a / 100), out = []; let clip = false;
-      for (let i = 0; i < v.n; i++) { const r = v.D / 2 - i * (v.s + .25); if (r - v.s < .5) { clip = true; break; } const k = sweep(retta(0, L), () => r, () => r - v.s, m); k.position.x = i * passo; out.push(k); }
-      return [out, L < v.L || clip];
+      const L = Math.min(v.L, v.D * 4), passo = L * (.12 + .78 * v.a / 100), out = [], raggi = [];
+      for (let i = 0; i < v.n; i++) { const r = v.D / 2 - i * (v.s + .25); const k = sweep(retta(0, L), () => r, () => r - v.s, m); k.position.x = i * passo; out.push(k); raggi.push(r); }
+      return [out, L < v.L, { L, raggi }];
     },
     piastra(v, m) {
       const w = v.W / 2, h = v.H / 2, r = Math.min(w, h) * .08, s = new T.Shape();
@@ -103,10 +103,24 @@ window.RCS = (() => {
   const pose = { tubo: [.12, .62, .42], conico: [.12, .62, .42], curvo: [.25, .5, 0], telescopico: [.12, .6, .4], piastra: [-.75, .5, .25], disco: [-.8, .45, .2] };
 
   function build(tipo, v, finitura = 'lucida') {
-    const [parti, accorciato] = forme[tipo](v, mats[finitura]), g = new T.Group(); parti.forEach(p => g.add(p));
+    const [parti, accorciato, sez] = forme[tipo](v, mats[finitura]), g = new T.Group(); parti.forEach(p => g.add(p));
     const b = new T.Box3().setFromObject(g), c = b.getCenter(V(0, 0, 0)), r = b.getSize(V(0, 0, 0)).length() / 2;
     parti.forEach(p => p.position.sub(c)); g.scale.setScalar(1 / r);
-    return { group: g, accorciato, posa: pose[tipo] };
+    // Sezioni divise: t da 0 (montato) a 1. Prima si sfilano lungo l'asse, poi si affiancano
+    let dividi = null;
+    if (sez && parti.length > 1) {
+      const { L, raggi } = sez, x0 = parti.map((_, i) => i * (parti[1].position.x - parti[0].position.x)), aria = raggi[0] * .5, y1 = [0];
+      for (let i = 1; i < raggi.length; i++) y1[i] = y1[i - 1] - raggi[i - 1] - raggi[i] - aria;
+      const k = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+      dividi = t => {
+        const a = k(t, 0, .42), y = k(t, .38, .7), x = k(t, .62, 1), n = parti.length - 1;
+        const px = parti.map((_, i) => (x0[i] + (i * (L + aria) - x0[i]) * a) * (1 - x)), py = y1.map(q => q * y);
+        const w = px[n] + L, alto = raggi[0], basso = Math.min(-raggi[0], py[n] - raggi[n]);
+        parti.forEach((p, i) => p.position.set(px[i] - w / 2, py[i] - (alto + basso) / 2, 0));
+        g.scale.setScalar(2 / Math.hypot(w, alto - basso, raggi[0] * 2));
+      };
+    }
+    return { group: g, accorciato, posa: pose[tipo], dividi };
   }
   const libera = g => g.traverse(o => o.geometry && o.geometry.dispose());
   return { init, build, libera, sweep, retta, V, mats: () => mats };

@@ -252,3 +252,15 @@ main:focus{outline:0}a,button,input,select,textarea,summary{scroll-margin:96px 0
 .file{position:relative}.scegli{display:flex;align-items:center;gap:12px;min-height:50px;margin-top:6px;padding:6px;border:1px solid #c9d2da;border-radius:14px;background:#fff}.scegli b{flex:none;padding:8px 14px;border-radius:99px;background:#0069a714;color:var(--blu);font-weight:600}.scegli span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:14px;color:var(--soft)}
 .file input[type=file]{position:absolute;inset:auto 0 0;height:50px;opacity:0;cursor:pointer}.file:focus-within .scegli{outline:3px solid var(--blu);outline-offset:2px}.dopo{font-size:14px;color:var(--soft);text-align:center}
 .piede nav a{min-width:44px}@media(max-width:899px){.a-fasi footer{margin-top:44px}}
+
+/* Dividi sezioni: compare solo sui modelli in piu' parti */
+#dividi{display:none;position:absolute;right:var(--g);bottom:4px;min-height:44px;padding:0 18px;border-radius:99px;font-size:15px;font-weight:600;color:var(--blu)}.parti #dividi{display:block}
+.limite{grid-column:1/-1;font-size:14px;color:var(--soft)}.limite:empty{display:none}
+@media(max-width:899px){.parti .nota{left:var(--g);right:auto;bottom:8px;max-width:150px;text-align:left}}
+@media(min-width:900px){#dividi{right:calc(360px + (100% - 360px)/2);transform:translateX(50%);bottom:204px}}
+/* Computer con schermo basso: il pannello non finisce sotto il menu */
+@media(min-width:900px){.pannello{max-height:calc(100svh - 110px);overflow-y:auto;scrollbar-width:thin}}
+@media(min-width:900px) and (max-height:860px){.pannello input[type=range]{height:28px}.pannello .campo input[type=number]{height:36px}.pannello .riga{padding-block:4px}.limite{font-size:13px;line-height:1.3}}
+@media(min-width:900px){.pannello>.btn{position:sticky;bottom:0;z-index:1}}
+@media(min-width:900px) and (max-height:860px){.pannello{gap:8px;padding-block:16px}}
+@media(min-width:900px) and (max-height:760px){.pannello{padding-block:13px}.pannello .testa p{display:none}.pannello input[type=range]{height:24px}}

@@ -3,7 +3,7 @@
 $('#scelta').innerHTML = Object.entries(PRODOTTI).map(([k, p]) => `<button data-tipo="${k}"><img src="img/p-${k}.webp" alt="" width="92" height="66">${p.nome}</button>`).join('');
 
 /* ---- Scena 3D ---- */
-let R3, scene, cam, perno, ruota, ombra, corrente, visibile = true, sporco = true, rx = 0, ry = 0, tx = 0, ty = 0;
+let R3, scene, cam, perno, ruota, ombra, corrente, visibile = true, sporco = true, rx = 0, ry = 0, tx = 0, ty = 0, diviso = false, quota = 0, prima = 0;
 const cv = $('#c3d');
 try {
   R3 = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
@@ -17,8 +17,8 @@ try {
 const inquadra = () => {
   if (!R3) return;
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-  R3.setPixelRatio(Math.min(devicePixelRatio, 2)); R3.setSize(w, h, false);
-  const largo = innerWidth >= 900, pd = largo ? 330 : 0, pt = largo ? (innerWidth < 1200 ? 250 : 170) : 0, pb = largo ? 190 : 24;
+  const pr = Math.min(devicePixelRatio, 2); if (cv.width !== Math.floor(w * pr) || cv.height !== Math.floor(h * pr)) { R3.setPixelRatio(pr); R3.setSize(w, h, false); }
+  const largo = innerWidth >= 900, parti = !!corrente?.dividi, pd = largo ? 330 : 0, p0 = innerWidth < 1200 ? 250 : 170, pt = largo ? p0 + (parti ? Math.max(0, Math.min(330, h * .37) - p0) * quota : 0) : 0, pb = largo ? (parti ? 256 : 190) : parti ? 44 : 24;
   const uw = w - pd, uh = h - pt - pb;
   cam.aspect = w / h; cam.setViewOffset(w, h, pd / 2, (pb - pt) / 2, w, h);
   const t = Math.tan(cam.fov * Math.PI / 360);
@@ -27,11 +27,14 @@ const inquadra = () => {
   cam.position.set(0, .12 * d, d + s.z * .35); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
   ombra.position.y = b.min.y - .12; ombra.scale.set(s.x * 1.25, Math.max(s.z, .5) * 1.5, 1); sporco = true;
 };
+// a sezioni divise i pezzi si mettono quasi in orizzontale, cosi' restano grandi
+const posa = () => { const [x, y, z] = corrente.posa; if (corrente.dividi) corrente.dividi(quota); ruota.rotation.set(x + .1 * quota, y, z - (z - .1) * quota); };
 const modello = () => {
   if (!R3) { const f = $('#fermo'); if (f) f.src = `img/p-${stato.tipo}.webp`; return; }
   if (corrente) { ruota.remove(corrente.group); RCS.libera(corrente.group); }
   corrente = RCS.build(stato.tipo, val(), stato.fin); ruota.add(corrente.group);
-  perno.rotation.set(0, 0, 0); ruota.rotation.set(...corrente.posa); ruota.updateMatrixWorld(true);
+  $('.scena').classList.toggle('parti', !!corrente.dividi); $('#dividi').textContent = diviso ? 'Unisci sezioni' : 'Dividi sezioni';
+  perno.rotation.set(0, 0, 0); posa(); ruota.updateMatrixWorld(true);
   $('#nota').textContent = corrente.accorciato ? 'Vista accorciata. Trascina per ruotare' : 'Trascina per ruotare';
   inquadra();
 };
@@ -44,7 +47,12 @@ if (R3) {
   const ro = new ResizeObserver(() => { perno.rotation.set(0, 0, 0); perno.updateMatrixWorld(true); inquadra(); }); ro.observe(cv);
   const io = new IntersectionObserver(e => { visibile = e[0].isIntersecting; }); io.observe(cv);
   const giro = t => {
-    requestAnimationFrame(giro); if (!visibile || document.hidden) return;
+    requestAnimationFrame(giro); const passato = Math.min(50, t - prima); prima = t; if (!visibile || document.hidden) return;
+    const meta = diviso ? 1 : 0;
+    if (corrente?.dividi && quota !== meta) {
+      quota = fermo ? meta : diviso ? Math.min(1, quota + passato / 1300) : Math.max(0, quota - passato / 1300);
+      perno.rotation.set(0, 0, 0); posa(); inquadra();
+    }
     rx += (tx - rx) * .14; ry += (ty - ry) * .14;
     if (fermo && !sporco && Math.abs(tx - rx) + Math.abs(ty - ry) < .001) return;
     perno.rotation.set(rx, ry + (fermo ? 0 : Math.sin(t / 2600) * .16), 0); R3.render(scene, cam); sporco = false;
@@ -59,6 +67,14 @@ const aggiorna = () => {
   $$('[data-fin]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fin === stato.fin));
   ricorda();
 };
+// Telescopico: il cursore dello spessore si ferma dove le sezioni non entrerebbero piu'
+const limita = () => {
+  if (stato.tipo !== 'telescopico') return;
+  const v = stato.v.telescopico, m = spessoreMax(v), campo = $('#campi [data-k=s]').closest('.campo'); v.s = Math.min(v.s, m);
+  campo.querySelectorAll('input').forEach(i => { i.max = m; if (i !== document.activeElement || i.type === 'range' || parseFloat(i.value) > m) i.value = v.s; if (i.type === 'range') riempi(i); });
+  let p = campo.querySelector('.limite'); if (!p) { p = document.createElement('p'); p.className = 'limite'; p.setAttribute('role', 'status'); campo.append(p); }
+  const testo = m < 4 ? `Massimo ${nf(m)} mm con ${v.n} sezioni` : ''; if (p.textContent !== testo) p.textContent = testo;
+};
 let attesa; const ricalcola = () => { aggiorna(); cancelAnimationFrame(attesa); attesa = requestAnimationFrame(modello); };
 const riempi = r => r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%');
 const apri = tipo => {
@@ -67,7 +83,7 @@ const apri = tipo => {
   $('#campi').innerHTML = p.campi.map(f => { const a = `data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v[f.k]}" aria-label="${f.nome}"`; return `<div class="campo"><span>${f.nome}<span class="un">, ${f.u}</span></span><span class="num"><button type="button" class="piu" data-passo="-1" aria-label="Diminuisci: ${f.nome}">−</button><input type="number" inputmode="decimal" ${a}><button type="button" class="piu" data-passo="1" aria-label="Aumenta: ${f.nome}">+</button><span class="u">${f.u}</span></span><input type="range" ${a}></div>`; }).join('');
   $$('#campi input[type=range]').forEach(riempi);
   $$('[data-tipo]').forEach(b => { const on = b.dataset.tipo === tipo; b.setAttribute('aria-pressed', on); if (on) { const s = $('#scelta'); s.scrollTo({ left: b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2, behavior: fermo ? 'auto' : 'smooth' }); } });
-  tx = ty = 0; ricalcola();
+  tx = ty = 0; diviso = false; quota = 0; limita(); ricalcola();
 };
 const imposta = (e, fine) => {
   const i = e.target, k = i.dataset.k; if (!k) return; const f = PRODOTTI[stato.tipo].campi.find(x => x.k === k); let n = parseFloat(i.value);
@@ -75,7 +91,8 @@ const imposta = (e, fine) => {
   if (!fine && i.type === 'number' && (n < f.min || n > f.max)) return;
   n = Math.min(f.max, Math.max(f.min, n)); stato.v[stato.tipo][k] = n;
   i.closest('.campo').querySelectorAll('input').forEach(x => { if (x !== i || fine) x.value = n; if (x.type === 'range') riempi(x); });
-  ricalcola();
+  if (k === 'a') diviso = false; // l'apertura si vede solo a sezioni unite
+  limita(); ricalcola();
 };
 // se il dito stava scorrendo la pagina, il cursore toccato torna al suo valore
 let tocco = null; const c0 = $('#campi');
@@ -85,6 +102,7 @@ $('#campi').addEventListener('input', e => imposta(e)); $('#campi').addEventList
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tipo) apri(b.dataset.tipo);
+  if (b.id === 'dividi') { diviso = !diviso; b.textContent = diviso ? 'Unisci sezioni' : 'Dividi sezioni'; sporco = true; }
   if (b.dataset.passo) { const i = b.parentElement.querySelector('input'); i.value = +(parseFloat(i.value || 0) + b.dataset.passo * i.step).toFixed(2); i.dispatchEvent(new Event('change', { bubbles: true })); }
   if (b.dataset.fin) { stato.fin = b.dataset.fin; ricalcola(); }
 });

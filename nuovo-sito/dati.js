@@ -15,6 +15,9 @@ const PRODOTTI = {
   disco: { nome: 'Disco', desc: 'Piastra rotonda, con o senza foro centrale.', campi: [c('D', 'Diametro', 20, 1000, 5, 140), c('f', 'Foro centrale', 0, 900, 1, 40), c('s', 'Spessore', .5, 20, .5, 4)], vol: v => Math.PI / 4 * (v.D ** 2 - v.f ** 2) * v.s }
 };
 
+// Telescopico: lo spessore massimo con cui tutte le sezioni entrano una nell'altra
+const spessoreMax = v => Math.min(4, Math.max(.5, Math.floor((v.D / 2 - .5 - (v.n - 1) * .25) / v.n * 2) / 2));
+
 /* ---- Configurazione scelta: viaggia nell'indirizzo (#p=tubo&D=40...) e resta per la visita ---- */
 const fermo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const stato = { tipo: 'tubo', fin: 'lucida', v: {} };
@@ -36,6 +39,7 @@ const leggi = h => {
   if (!Object.keys(PRODOTTI).includes(p)) return false;
   stato.tipo = p; stato.fin = q.get('fin') === 'opaca' ? 'opaca' : 'lucida';
   PRODOTTI[p].campi.forEach(f => { const n = parseFloat(q.get(f.k)); if (!isNaN(n)) stato.v[p][f.k] = Math.min(f.max, Math.max(f.min, n)); });
+  if (p === 'telescopico') stato.v[p].s = Math.min(stato.v[p].s, spessoreMax(stato.v[p]));
   return true;
 };
 const ricorda = () => {
