@@ -30,11 +30,11 @@ s = (OUT / 'settori.js').read_text(encoding='utf8').replace('index.html', 'home.
 
 (OUT / 'index.html').write_text('''<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>RCS Carbonio, nuovo sito</title>
-<meta name="claude:search" content="Prototipo del nuovo sito RCS Carbonio, bianco in stile vetro e pensato per il telefono. Quattro pagine: prodotti con anteprima 3D e misure regolabili, settori, azienda e preventivo con il prodotto scelto già compilato.">
+<meta name="claude:search" content="Prototipo del nuovo sito RCS Carbonio, bianco in stile vetro e pensato per il telefono. Prodotti con anteprima 3D e misure regolabili, una pagina per ogni settore, azienda e preventivo con il prodotto scelto già compilato.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}body{box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}iframe{display:block;border:0;width:100%;height:100%}</style></head>
 <body><iframe title="Sito RCS Carbonio" src="about:blank"></iframe><script>{
-const pagine = ['home', 'settori', 'azienda', 'preventivo'], f = document.querySelector('iframe'); let conf = '';
+const pagine = ['home', 'settori', 'industria', 'aerospace', 'nautica', 'sport', 'azienda', 'preventivo'], f = document.querySelector('iframe'); let conf = '';
 const mostra = () => { const p = location.hash.slice(1); f.contentWindow.location.replace(new URL((pagine.includes(p) ? p : 'home') + '.html' + conf, location.href.split('#')[0])); };
 addEventListener('hashchange', mostra);
 addEventListener('message', e => {
