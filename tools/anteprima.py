@@ -28,6 +28,12 @@ for f in SRC.glob('*.html'):
 s = (OUT / 'settori.js').read_text(encoding='utf8').replace('index.html', 'home.html')
 (OUT / 'settori.js').write_text(s, encoding='utf8')
 
+# Versioni da confrontare: sostituiscono la sezione solo nell'anteprima
+prove = SRC / 'prove' / 'atleti.html'
+if prove.exists():
+    az = OUT / 'azienda.html'
+    az.write_text(re.sub(r'<section class="blocco due-col" id="atleti">.*?</section>', lambda _: prove.read_text(encoding='utf8'), az.read_text(encoding='utf8'), flags=re.S), encoding='utf8')
+
 (OUT / 'index.html').write_text('''<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>RCS Carbonio, nuovo sito</title>
 <meta name="claude:search" content="Prototipo del nuovo sito RCS Carbonio, bianco in stile vetro e pensato per il telefono. Prodotti con anteprima 3D e misure regolabili, una pagina per ogni settore, azienda e preventivo con il prodotto scelto già compilato.">
