@@ -9,8 +9,8 @@ SITO = 'https://www.rcscarbonio.com'  # e' il dominio scritto sull'insegna e sui
 D = pathlib.Path(__file__).resolve().parent.parent / 'nuovo-sito'
 ID = SITO + '/#azienda'
 # pagina: (nome nel percorso, pagina superiore)
-PAGINE = {'index': ('RCS Carbonio', None), 'settori': ('Settori', 'index'), 'azienda': ('Azienda', 'index'), 'preventivo': ('Preventivo', 'index'), 'privacy': ('Privacy e cookie', 'index')}
-NASCOSTE = {'privacy'}  # si possono aprire, ma non servono nei risultati di Google
+PAGINE = {'index': ('RCS Carbonio', None), 'settori': ('Settori', 'index'), 'azienda': ('Azienda', 'index'), 'preventivo': ('Preventivo', 'index'), 'privacy': ('Privacy e cookie', 'index'), 'termini': ('Termini e condizioni', 'index')}
+NASCOSTE = {'privacy', 'termini'}  # si possono aprire, ma non servono nei risultati di Google
 GIORNI = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 AZIENDA = {
     '@type': 'LocalBusiness', '@id': ID, 'name': 'RCS Carbonio', 'legalName': 'R.C.S. Rusalen Compositi Sarone', 'url': SITO + '/',
@@ -23,6 +23,31 @@ AZIENDA = {
     'openingHoursSpecification': [{'@type': 'OpeningHoursSpecification', 'dayOfWeek': GIORNI, 'opens': a, 'closes': b} for a, b in (('08:00', '12:00'), ('13:30', '17:30'))],
     'knowsAbout': ['tubi in fibra di carbonio', 'componenti in carbonio su disegno', 'materiali compositi'],
 }
+DATI = json.loads((pathlib.Path(__file__).resolve().parent / 'azienda.json').read_text(encoding='utf8'))
+
+
+def partita_iva(p):
+    c = [int(x) for x in p if x.isdigit()]
+    if len(p) != 11 or len(c) != 11 or (sum(c[0::2]) + sum(x * 2 - 9 * (x > 4) for x in c[1::2])) % 10:
+        raise SystemExit(f'La partita IVA {p} non e' + "' valida: controlla le 11 cifre in tools/azienda.json")
+    return 'IT' + p
+
+
+if DATI['piva']:
+    AZIENDA['vatID'] = partita_iva(DATI['piva'])
+
+
+def dati(t):
+    # <mark> = manca o va confermato (in giallo), <span> = dato definitivo
+    def uno(m):
+        k, v = m[2], DATI[m[2]]
+        testo = html.escape(v.lstrip('?')) or 'da inserire'
+        if len(testo) < 20:
+            testo = testo.replace(' ', '&nbsp;')  # i dati brevi non si spezzano a fine riga
+        if not v or v[0] == '?':
+            return f'<mark data-d="{k}">{testo}{" (da&nbsp;confermare)" if v else ""}</mark>'
+        return f'<span data-d="{k}">{testo}</span>'
+    return re.sub(r'<(mark|span) data-d="(\w+)">.*?</\1>', uno, t)
 
 
 def url(k):
@@ -81,7 +106,7 @@ def scrivi(settori):
     PAGINE.update({k: (nome, 'settori') for k, nome in settori.items()})
     for k in PAGINE:
         f = D / f'{k}.html'
-        t = f.read_text(encoding='utf8')
+        t = dati(f.read_text(encoding='utf8'))
         titolo = html.unescape(re.search(r'<title>(.*?)</title>', t)[1])
         desc = html.unescape(re.search(r'<meta name="description" content="(.*?)"', t)[1])
         t = re.sub(r'<!-- seo -->.*?<!-- /seo -->', lambda _: testa(k, titolo, desc), t, flags=re.S)

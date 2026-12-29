@@ -1,0 +1,12 @@
+{
+  "_come_si_usa": "Dati per footer, privacy e termini. Vuoto: nel sito si legge 'da inserire' in giallo. Se comincia con ? e' una proposta da confermare, in giallo. Dopo ogni modifica: python3 tools/settori.py",
+  "piva": "",
+  "sede": "",
+  "rea": "",
+  "pec": "",
+  "fornitori": "?Hostinger per il sito, Microsoft per la posta",
+  "extraue": "?Microsoft può trattare i dati anche negli Stati Uniti, in base alla decisione europea sul Data Privacy Framework (UE 2023/1795)",
+  "conserva": "?24 mesi",
+  "riservatezza": "?Non li mostriamo ad altri clienti e non li pubblichiamo senza il tuo consenso",
+  "aggiornato": "29 dicembre 2026"
+}

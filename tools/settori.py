@@ -144,9 +144,12 @@ def fascia(s):
 
 # ---- le parti che parlano di tutti i settori ----
 piede = re.sub(r'(<nav aria-label="Pagine dei settori">).*?(</nav>)', lambda m: m[1] + ''.join(f'<a href="{k}.html">{s["voce"]}</a>' for k, s in SETTORI.items()) + m[2], piede)
-for f in ('index', 'settori', 'azienda', 'preventivo', 'privacy'):
+for f in ('index', 'settori', 'azienda', 'preventivo', 'privacy', 'termini'):
     p = D / f'{f}.html'
-    p.write_text(re.sub(r'(<nav aria-label="Pagine dei settori">).*?(</nav>)', lambda m: re.search(r'<nav aria-label="Pagine dei settori">.*?</nav>', piede)[0], p.read_text(encoding='utf8')), encoding='utf8')
+    t = p.read_text(encoding='utf8')
+    for pezzo in (r'<nav aria-label="Pagine dei settori">.*?</nav>', r'<div class="legale">.*?</div>'):  # la riga legale si scrive in settori.html
+        t = re.sub(pezzo, lambda m: re.search(pezzo, piede, re.S)[0], t, flags=re.S)
+    p.write_text(t, encoding='utf8')
 dentro('settori.html', 'schede', '\n' + '\n'.join(scheda(k, s, i == 0) for i, (k, s) in enumerate(SETTORI.items())) + '\n')
 dentro('index.html', 'settori', '\n' + '\n'.join(tessera(k, s) for k, s in SETTORI.items()) + '\n')
 p = D / 'preventivo.js'

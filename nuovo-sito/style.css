@@ -296,10 +296,14 @@ form i{font-style:normal;color:var(--blu);font-weight:600}form small{font-size:.
 
 /* Dati legali. <mark> = dato ancora da inserire: sparisce quando lo si scrive */
 .legale{display:grid;gap:4px}.legale p{display:flex;flex-wrap:wrap;gap:2px 18px}.legale strong{color:var(--testo);font-weight:600}.legale .note{align-items:center;gap:0 20px}.legale .note a{display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
-mark{padding:1px 7px;border-radius:6px;background:#ffe9a8;color:#5a4300}
-.testo{max-width:720px;margin:auto;padding:calc(104px + var(--alto)) var(--g) 0}.testo h1{font-size:clamp(34px,5vw,calc(56*var(--u)))}.testo .lead{margin-top:10px}.testo h2{font-size:calc(26*var(--u));margin-top:36px;scroll-margin-top:100px}.testo p:not(.lead){margin-top:10px;color:var(--testo);line-height:1.6}.testo p a{color:var(--blu);text-decoration:underline;text-underline-offset:3px}
-/* Testi lunghi su computer: in colonne, cosi' riempiono la pagina e le righe restano facili da leggere */
-@media(min-width:900px) and (min-height:481px){.testo{max-width:none;margin:0;padding-top:calc(126*var(--u))}.colonne{columns:3 calc(400*var(--u));column-gap:calc(56*var(--u));margin-top:calc(34*var(--u))}.testo h2{margin-top:0;padding-top:4px}.testo p:not(.lead):not(.vai){padding-bottom:calc(14*var(--u));margin-top:0}.testo h2+p{padding-top:8px}.testo .unita{break-inside:avoid}.testo.persa{min-height:calc(var(--vh)*100);padding-block:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}}
+mark{padding:1px 7px;border-radius:6px;background:#ffe9a8;color:#5a4300;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.testo{padding:calc(104px + var(--alto)) var(--g) 0}.testo h1{font-size:clamp(34px,5vw,calc(56*var(--u)))}.testo .lead{margin-top:10px}.testo p:not(.lead){margin-top:10px;color:var(--testo);line-height:1.6;max-width:68ch;text-wrap:pretty}.testo p a{color:var(--blu);text-decoration:underline;text-underline-offset:3px}.testo p strong{color:var(--ink);font-weight:600}.testo code{font:inherit;white-space:nowrap}
+/* Privacy e termini: il succo in tre voci, poi le sezioni in griglia, da leggere riga per riga senza risalire la pagina */
+.breve{margin-top:24px}.norme{display:grid;gap:34px;margin-top:34px}.norme section{padding:0}.norme h2{font-size:calc(26*var(--u));scroll-margin-top:calc(96px + var(--alto))}
+@media(max-width:699px){.tabella.breve{grid-template-columns:1fr}}@media(max-width:359px){.legale .note{gap:0 7px}}
+@media(min-width:700px){.norme{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}}
+@media(min-width:900px) and (min-height:481px){.testo{padding-top:calc(126*var(--u))}.testo .lead{max-width:72ch}.breve{margin-top:calc(30*var(--u));column-gap:calc(56*var(--u))}.norme{gap:calc(44*var(--u)) calc(56*var(--u));margin-top:calc(40*var(--u))}.testo.persa{min-height:calc(var(--vh)*100);padding-block:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}}
+@media(min-width:1200px) and (min-height:481px){.norme{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Stacco tra menu e titolo: 28px su telefono, come nelle altre pagine */
 @media(max-width:899px),(max-height:480px){#prodotti{padding-top:calc(101px + var(--alto))}}
 @media(max-width:380px) and (max-height:539px){#prodotti{padding-top:calc(94px + var(--alto))}.scena{height:clamp(100px,calc(calc(var(--vh)*100) - 384px),400px)}}
@@ -341,7 +345,7 @@ mark{padding:1px 7px;border-radius:6px;background:#ffe9a8;color:#5a4300}
 @media(max-width:479px) and (max-height:300px){.scena{position:relative;top:auto;height:150px;margin:0;padding:0;--t:0px}.testata .cornice{height:auto;min-height:0;border-radius:24px}.testata .cornice img{display:none}.testata .racconta{position:static;width:auto;margin:0}.pannelli{height:auto;flex-direction:column}.pannelli button,.pannelli [aria-pressed=true]{flex:none;aspect-ratio:3/4}.pannelli span{opacity:1}}
 @media print{
   body{background:#fff}.tab,.top nav,.top .tondo,.top .cta,.salta,.scelta,.nota,#dividi,.btn,.piu,input[type=range],.indietro,.riepilogo p,.contatti a[target]{display:none!important}
-  section,.blocco{padding-top:28px}.blocco,.voci div,.tabella div,details,.passi li,.schede article{break-inside:avoid}h2,h3{break-after:avoid}
+  section,.blocco{padding-top:28px}.blocco,.norme section,.voci div,.tabella div,details,.passi li,.schede article{break-inside:avoid}h2,h3{break-after:avoid}
   .testata .cornice{height:auto;min-height:0;display:block}.testata .cornice img{position:static;height:300px}.testata .racconta{position:static;width:auto;margin:0}
   #prodotti{height:auto;min-height:0;background:none}.intro,.pannello,.scena{position:static;width:auto;max-width:none}.scena{position:relative;height:280px;--t:0px!important;--b:0px;--d:0px;--w:640px;margin-top:14px}#c3d{display:none}#fermo{visibility:visible!important;opacity:1!important}
   #sumisura,footer,.piede,.legale,#atleti,.fase{break-inside:avoid}.legale{break-before:avoid}footer,.a-fasi footer{margin-top:36px}.piede{padding:20px 0}.piede address a,.piede nav a,.legale .note a{min-height:26px}#atleti{display:block}.pannelli{height:auto;max-width:620px}.pannelli button,.pannelli [aria-pressed=true]{flex:1 1 0;aspect-ratio:3/4}.pannelli span{opacity:1}#sumisura,.mod{padding:0;background:none}.vetro{box-shadow:none;border:1px solid #ccd3d9}
