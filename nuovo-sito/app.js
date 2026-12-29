@@ -49,12 +49,14 @@ const CONTORNI = {
   disco: [0.754, [[185,339],[342,277],[574,315],[713,392],[806,495],[816,653],[638,750],[481,739],[303,667],[143,470]]]
 };
 let postoPer = '';
+const sonda = scena.appendChild(document.createElement('i')); sonda.style.cssText = 'position:absolute;height:0;visibility:hidden';
+const lungo = k => { sonda.style.width = `var(${k})`; return parseFloat(getComputedStyle(sonda).width) || 0; }; // una misura del CSS, in pixel
 const posto = () => {
   const chi = stato.tipo + innerWidth + 'x' + innerHeight, c = CONTORNI[stato.tipo]; if (chi === postoPer) return; postoPer = chi;
   scena.style.removeProperty('--t'); if (!grande.matches || !c) return;
-  const r = getComputedStyle(scena), n = k => parseFloat(r.getPropertyValue(k)), b = scena.getBoundingClientRect(), s = titolo(b), d = n('--d'), sotto = n('--b'); let t = n('--t');
+  const r = parseFloat(getComputedStyle(scena).getPropertyValue('--r')), b = scena.getBoundingClientRect(), s = titolo(b), d = lungo('--d'), sotto = lungo('--b'); let t = lungo('--t');
   for (; t < s.bottom; t += 10) {
-    const spazio = b.height - t - sotto, h = Math.min(spazio, (Math.min(innerWidth, 1440) - d) / n('--r')) * 1.5, w = h * c[0], x = (b.width - d - w) / 2, y = t + (spazio - h) / 2;
+    const spazio = b.height - t - sotto, h = Math.min(spazio, (innerWidth - d) / r) * 1.5, w = h * c[0], x = (b.width - d - w) / 2, y = t + (spazio - h) / 2;
     if (spazio < 160 || !copre(c[1].map(([a, e]) => [x + a * w / 1000, y + e * h / 1000]), { left: s.left - 10, right: s.right + 10, top: s.top, bottom: s.bottom + 10 })) break;
   }
   scena.style.setProperty('--t', t + 'px');
@@ -64,7 +66,7 @@ const inquadra = () => {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
   const pr = Math.min(devicePixelRatio, 2); if (cv.width !== Math.floor(w * pr) || cv.height !== Math.floor(h * pr)) { R3.setPixelRatio(pr); R3.setSize(w, h, false); }
   const largo = grande.matches, parti = !!corrente?.dividi, box = cv.getBoundingClientRect(), scritte = largo ? titolo(box) : null;
-  const sx = largo ? scritte.left + 16 : 0, dx = largo ? $('.pannello').getBoundingClientRect().left - box.left : w, regola = getComputedStyle(scena), p0 = parseFloat(regola.getPropertyValue('--t')), pb = parseFloat(regola.getPropertyValue('--b')); // margini scritti nel CSS, gli stessi dell'immagine ferma
+  const sx = largo ? scritte.left + 16 : 0, dx = largo ? $('.pannello').getBoundingClientRect().left - box.left : w, p0 = lungo('--t'), pb = lungo('--b'); // margini scritti nel CSS, gli stessi dell'immagine ferma
   const uw = largo ? (dx - sx) * 1.12 : w, t = Math.tan(cam.fov * Math.PI / 360), m = 1.12, b = new THREE.Box3().setFromObject(perno), s = b.getSize(new THREE.Vector3());
   const P = campione(), destra = dx - 8; let Q, pt = largo ? p0 + (parti ? Math.max(0, Math.min(330, h * .37) - p0) * quota : 0) : 0;
   cam.aspect = w / h;

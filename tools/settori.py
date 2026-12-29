@@ -114,11 +114,11 @@ def tessera(k, s):
     return f'''    <a class="tessera{' r' if s['r'] else ''}" href="{k}.html"><img {foto}><h3>{s['nome']}</h3><p>{s['breve']}</p></a>'''
 
 
-def scheda(k, s):
+def scheda(k, s, prima=False):  # la prima foto si vede subito, quindi si carica subito
     w, h = DISEGNI[s['img']][2] if s['r'] else (1000, 625)
-    grande = '' if s['r'] else f' srcset="img/{s["img"]}-m.webp 1000w, img/{s["img"]}.webp 1400w" sizes="(min-width:600px) 48vw, 94vw" style="object-position:{s["t"]}"'
+    grande = '' if s['r'] else f' srcset="img/{s["img"]}-m.webp 1000w, img/{s["img"]}.webp 1400w" sizes="(min-width:1200px) 30vw, (min-width:600px) 48vw, 94vw" style="object-position:{s["t"]}"'
     return f'''    <article>
-      <img{' class="r"' if s['r'] else ''} src="img/{s['img']}-{'t' if s['r'] else 'm'}.webp"{grande} alt="{e(s['alt'])}" loading="lazy" width="{w}" height="{h}">
+      <img{' class="r"' if s['r'] else ''} src="img/{s['img']}-{'t' if s['r'] else 'm'}.webp"{grande} alt="{e(s['alt'])}" {'fetchpriority="high"' if prima else 'loading="lazy"'} width="{w}" height="{h}">
       <h2>{s['nome']}</h2>
       <p class="lead">{s['lead']}</p>
       <p class="misure">{s['elenco']}</p>
@@ -147,7 +147,7 @@ piede = re.sub(r'(<nav aria-label="Pagine dei settori">).*?(</nav>)', lambda m: 
 for f in ('index', 'settori', 'azienda', 'preventivo', 'privacy'):
     p = D / f'{f}.html'
     p.write_text(re.sub(r'(<nav aria-label="Pagine dei settori">).*?(</nav>)', lambda m: re.search(r'<nav aria-label="Pagine dei settori">.*?</nav>', piede)[0], p.read_text(encoding='utf8')), encoding='utf8')
-dentro('settori.html', 'schede', '\n' + '\n'.join(scheda(k, s) for k, s in SETTORI.items()) + '\n')
+dentro('settori.html', 'schede', '\n' + '\n'.join(scheda(k, s, i == 0) for i, (k, s) in enumerate(SETTORI.items())) + '\n')
 dentro('index.html', 'settori', '\n' + '\n'.join(tessera(k, s) for k, s in SETTORI.items()) + '\n')
 p = D / 'preventivo.js'
 p.write_text(re.sub(r'const SETTORI = \{.*?\};', 'const SETTORI = { ' + ', '.join(f"{k}: '{s['nome'].lower()}'" for k, s in SETTORI.items()) + ' };', p.read_text(encoding='utf8'), count=1), encoding='utf8')

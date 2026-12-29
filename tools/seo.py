@@ -66,7 +66,7 @@ def pagina404():
     t = re.sub(r'<meta name="description".*?>\n', '', t)
     t = re.sub(r'<!-- seo -->.*?<!-- /seo -->', '<meta name="robots" content="noindex">\n<meta name="theme-color" content="#f7f9fa">\n<link rel="icon" href="favicon.ico" sizes="32x32">', t, flags=re.S)
     t = re.sub(r'<main .*?</main>', '''<main id="contenuto" tabindex="-1">
-<section class="testo">
+<section class="testo persa">
   <h1>Questa pagina non c’è</h1>
   <p class="lead">L’indirizzo è sbagliato o la pagina è stata spostata. Da qui trovi tutto:</p>
   <p class="vai"><a class="btn" href="index.html">Vedi i prodotti</a><a class="btn chiaro" href="settori.html">Settori</a><a class="btn chiaro" href="preventivo.html">Chiedi un preventivo</a></p>

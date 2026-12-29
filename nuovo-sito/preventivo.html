@@ -55,15 +55,18 @@
     <!-- data-prova: anteprima, non invia. Con WordPress togliere data-prova e mettere action="indirizzo"; il server risponde 2xx solo se ha accettato la richiesta -->
     <form class="vetro" id="modulo" method="post" enctype="multipart/form-data" data-prova>
       <h1>Chiedi un preventivo</h1>
+      <div class="parte">
       <div class="riepilogo"><img id="rImg" src="img/componenti.webp" alt="" width="76" height="60"><strong id="rNome">Che cosa ti serve?</strong><span id="rDati">Scegli un prodotto o descrivilo qui sotto.</span><p><a href="index.html" data-conf>Scegli un prodotto</a><button type="button" id="rTogli" hidden>Togli</button></p></div>
       <fieldset><legend>Tipo di fornitura</legend>
         <div class="seg tre"><label><input type="radio" name="fornitura" value="Prototipo"><span>Prototipo</span></label><label><input type="radio" name="fornitura" value="Serie" checked><span>Serie</span></label><label><input type="radio" name="fornitura" value="Continuativa"><span>Continuativa</span></label></div></fieldset>
-      <div class="due">
+      <div class="due allega">
         <div><label><span>Quantità <span id="qUnita">(pezzi)</span> <i aria-hidden="true">*</i></span><input id="f-qta" name="quantita" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Anche indicativa" required></label></div>
-        <div><label class="file"><span>Disegni <small>(facoltativo)</small></span><input id="f-file" name="disegno[]" type="file" multiple><span class="scegli"><b>Scegli file</b><span>PDF, STEP, DXF, foto</span></span></label>
-          <ul id="fLista" aria-live="polite"></ul></div>
+        <div><label class="file"><span>Disegni <small>(facoltativo)</small></span><input id="f-file" name="disegno[]" type="file" multiple><span class="scegli"><b>Scegli file</b><span>PDF, STEP, DXF, foto</span></span></label></div>
+        <ul id="fLista" aria-live="polite"></ul>
       </div>
       <div><label><span><span id="nTitolo">Descrivi il pezzo</span> <i id="nObb" aria-hidden="true">*</i><small id="nFac" hidden>(facoltativo)</small></span><textarea id="f-note" name="note" rows="3" placeholder="Forma, misure, uso previsto, tolleranze, tempi" required></textarea></label></div>
+      </div>
+      <div class="parte">
       <fieldset class="chi"><legend class="h">I tuoi contatti</legend>
         <div class="due">
           <div><label><span>Nome e cognome <i aria-hidden="true">*</i></span><input id="f-nome" name="nome" autocomplete="name" autocapitalize="words" enterkeyhint="next" required></label></div>
@@ -76,6 +79,7 @@
       <button class="btn largo" id="invia">Invia richiesta</button>
       <noscript><p>Per usare il modulo attiva JavaScript, oppure scrivi a <a href="mailto:grazianorusalen@live.it">grazianorusalen@live.it</a> o chiama lo <a href="tel:+390434185232">0434 185232</a>.</p></noscript>
       <p class="dopo">Leggiamo la richiesta, valutiamo la fattibilità e ti ricontattiamo per il preventivo.</p>
+      </div>
     </form>
     <div class="vetro fatto" id="fatto" hidden>
       <div class="t" role="heading" aria-level="1" tabindex="-1">Richiesta inviata</div>
