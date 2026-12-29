@@ -51,21 +51,37 @@
 <main id="contenuto" tabindex="-1">
 <section id="preventivo">
   <div class="mod">
-    <form class="vetro" id="modulo">
+    <!-- data-prova: anteprima, non invia. Con WordPress togliere data-prova e mettere action="indirizzo"; il server risponde 2xx solo se ha accettato la richiesta -->
+    <form class="vetro" id="modulo" method="post" enctype="multipart/form-data" data-prova>
       <h1>Chiedi un preventivo</h1>
-      <div class="riepilogo"><img id="rImg" src="img/p-tubo.webp" alt="" width="76" height="60"><div><strong id="rNome">Tubo dritto</strong><span id="rDati"></span></div><a href="index.html" data-conf>Modifica</a></div>
-      <label>Azienda<input id="f-az" name="azienda" autocomplete="organization" placeholder="Se sei un privato, lascia vuoto"></label>
-      <div class="due"><label>Nome e cognome<input id="f-nome" name="nome" autocomplete="name" required></label>
-      <label>Email<input id="f-email" name="email" type="email" autocomplete="email" required></label></div>
-      <div class="due"><label>Tipo di fornitura<select id="f-tipo" name="fornitura"><option>Prototipo</option><option selected>Serie, ordine singolo</option><option>Fornitura continuativa</option></select></label>
-      <label>Quantità (pezzi)<input id="f-qta" name="qta" inputmode="numeric" pattern="[0-9][0-9. ]*" title="Scrivi solo il numero di pezzi" autocomplete="off" required></label></div>
-      <label class="file">Disegno tecnico (facoltativo)<span class="scegli"><b>Scegli file</b><span id="fNome">PDF, STEP, DXF o foto</span></span><input id="f-file" name="disegno" type="file" accept=".pdf,.step,.stp,.dxf,.dwg,.stl,.jpg,.png"></label>
-      <label>Note<textarea id="f-note" name="note" rows="3" placeholder="Uso previsto, tolleranze, lavorazioni"></textarea></label>
-      <label class="ok"><input id="f-ok" type="checkbox" required><span>Ho letto l'<a href="privacy.html">informativa privacy</a> e acconsento al trattamento dei dati.</span></label>
-      <button class="btn largo">Invia richiesta</button>
+      <div class="riepilogo"><img id="rImg" src="img/componenti.webp" alt="" width="76" height="60"><strong id="rNome">Che cosa ti serve?</strong><a href="index.html" data-conf>Scegli</a><span id="rDati">Scegli un prodotto o descrivilo qui sotto.</span></div>
+      <fieldset><legend>Tipo di fornitura</legend>
+        <div class="seg tre"><label><input type="radio" name="fornitura" value="Prototipo"><span>Prototipo</span></label><label><input type="radio" name="fornitura" value="Serie" checked><span>Serie</span></label><label><input type="radio" name="fornitura" value="Continuativa"><span>Continuativa</span></label></div></fieldset>
+      <div class="due">
+        <div><label><span>Quantità <span id="qUnita">(pezzi)</span> <i aria-hidden="true">*</i></span><input id="f-qta" name="quantita" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Anche indicativa" required></label></div>
+        <div><label class="file"><span>Disegni <small>(facoltativo)</small></span><input id="f-file" name="disegno[]" type="file" multiple><span class="scegli"><b>Scegli file</b><span>PDF, STEP, DXF, foto</span></span></label>
+          <ul id="fLista" aria-live="polite"></ul></div>
+      </div>
+      <div><label><span><span id="nTitolo">Descrivi il pezzo</span> <i id="nObb" aria-hidden="true">*</i><small id="nFac" hidden>(facoltativo)</small></span><textarea id="f-note" name="note" rows="3" placeholder="Forma, misure, uso previsto, tolleranze, tempi" required></textarea></label></div>
+      <fieldset class="chi"><legend class="h">I tuoi contatti</legend>
+        <div class="due">
+          <div><label><span>Nome e cognome <i aria-hidden="true">*</i></span><input id="f-nome" name="nome" autocomplete="name" autocapitalize="words" enterkeyhint="next" required></label></div>
+          <div><label><span>Azienda <small>(facoltativo)</small></span><input id="f-az" name="azienda" autocomplete="organization" autocapitalize="words" enterkeyhint="next"></label></div>
+          <div><label><span>Email <i aria-hidden="true">*</i></span><input id="f-email" name="email" type="email" autocomplete="email" enterkeyhint="next" required></label></div>
+          <div><label><span>Telefono <small>(facoltativo)</small></span><input id="f-tel" name="telefono" type="tel" autocomplete="tel" enterkeyhint="send"></label></div>
+        </div></fieldset>
+      <p class="dopo"><i>*</i> obbligatorio. Usiamo i tuoi dati solo per risponderti: <a href="privacy.html" target="_blank" rel="noopener">informativa privacy</a>.</p>
+      <p id="esito" role="alert"></p>
+      <button class="btn largo" id="invia">Invia richiesta</button>
       <p class="dopo">Leggiamo la richiesta, valutiamo la fattibilità e ti ricontattiamo per il preventivo.</p>
-      <p id="esito" role="status"></p>
     </form>
+    <div class="vetro fatto" id="fatto" hidden>
+      <div class="t" role="heading" aria-level="1" tabindex="-1">Richiesta inviata</div>
+      <p id="fProva" hidden><mark>Anteprima: l’invio non è ancora collegato, quindi non è partito nulla.</mark></p>
+      <p>Ti rispondiamo a <strong id="fEmail"></strong>. <button type="button" id="fCorreggi">Email sbagliata?</button></p>
+      <dl id="fDati"></dl>
+      <a class="btn largo" href="index.html">Chiedi un altro pezzo</a>
+    </div>
     <div class="contatti">
       <h2>Oppure parliamone</h2>
       <a href="tel:+390434185232">0434 185232</a>

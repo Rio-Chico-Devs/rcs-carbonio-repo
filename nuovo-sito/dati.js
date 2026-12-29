@@ -20,7 +20,7 @@ const spessoreMax = v => Math.min(4, Math.max(.5, Math.floor((v.D / 2 - .5 - (v.
 
 /* ---- Configurazione scelta: viaggia nell'indirizzo (#p=tubo&D=40...) e resta per la visita ---- */
 const fermo = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const stato = { tipo: 'tubo', fin: 'lucida', v: {} };
+const stato = { tipo: 'tubo', fin: 'lucida', v: {}, scelto: false, settore: '' }; // scelto: falso finche' chi visita non sceglie qualcosa
 for (const k in PRODOTTI) stato.v[k] = Object.fromEntries(PRODOTTI[k].campi.map(f => [f.k, f.val]));
 const val = () => {
   const v = { ...stato.v[stato.tipo] };
@@ -32,19 +32,19 @@ const val = () => {
 };
 
 const dati = () => { const v = val(); return PRODOTTI[stato.tipo].campi.filter(f => f.k !== 'a').map(f => `${f.nome.toLowerCase()} ${nf(v[f.k])}${f.u === '°' ? '°' : f.u ? ' ' + f.u : ''}`).join(', ') + `, finitura ${stato.fin}`; };
-const codice = () => '#' + new URLSearchParams(stato.tipo === 'custom' ? { p: 'custom' } : { p: stato.tipo, fin: stato.fin, ...stato.v[stato.tipo] });
+const codice = () => '#' + new URLSearchParams(stato.tipo === 'custom' ? { p: 'custom', ...(stato.settore && { s: stato.settore }) } : { p: stato.tipo, fin: stato.fin, ...stato.v[stato.tipo] });
 const leggi = h => {
   const q = new URLSearchParams(h.slice(1)), p = q.get('p') || '';
-  if (p === 'custom') { stato.tipo = p; return true; }
+  if (p === 'custom') { stato.tipo = p; stato.settore = q.get('s') || ''; return stato.scelto = true; }
   if (!Object.keys(PRODOTTI).includes(p)) return false;
   stato.tipo = p; stato.fin = q.get('fin') === 'opaca' ? 'opaca' : 'lucida';
   PRODOTTI[p].campi.forEach(f => { const n = parseFloat(q.get(f.k)); if (!isNaN(n)) stato.v[p][f.k] = Math.min(f.max, Math.max(f.min, n)); });
   if (p === 'telescopico') stato.v[p].s = Math.min(stato.v[p].s, spessoreMax(stato.v[p]));
-  return true;
+  return stato.scelto = true;
 };
 const ricorda = () => {
-  const c = codice(); $$('[data-conf]').forEach(a => a.setAttribute('href', a.getAttribute('href').split('#')[0] + c));
-  try { sessionStorage.setItem('rcs', c); } catch (e) {}
+  const c = codice(); $$('[data-conf]').forEach(a => a.setAttribute('href', a.getAttribute('href').split('#')[0] + (stato.scelto || a.closest('.pannello') ? c : '')));
+  if (stato.scelto) try { sessionStorage.setItem('rcs', c); } catch (e) {}
 };
 if (!leggi(location.hash)) try { leggi(sessionStorage.getItem('rcs') || ''); } catch (e) {}
 ricorda();

@@ -56,7 +56,7 @@ const giro = t => {
   onda = fermo ? 0 : Math.sin((1 - moto) * Math.PI * 2) * Math.sin(moto * Math.PI) * .22; disegna();
   if (moto || quota !== meta || Math.abs(tx - rx) + Math.abs(ty - ry) > .001) { prima = t; muovi(); }
 };
-const muovi = () => { if (!prossimo && R3) prossimo = requestAnimationFrame(giro); };
+const muovi = () => { if (!prossimo && R3 && corrente) prossimo = requestAnimationFrame(giro); };
 // si puo' trascinare anche mentre il 3D sta arrivando: parte gia' girato
 let giu = null;
 cv.addEventListener('pointerdown', e => { giu = [e.clientX, e.clientY, tx, ty]; moto = 0; cv.setPointerCapture(e.pointerId); });
@@ -135,5 +135,8 @@ document.addEventListener('click', e => {
 const fissa = () => scena.classList.toggle('fissa', innerWidth < 900 && scrollY > 20 && scena.getBoundingClientRect().top <= 1);
 addEventListener('scroll', fissa, { passive: true });
 addEventListener('hashchange', () => { if (leggi(location.hash) && stato.tipo !== 'custom') apri(stato.tipo); });
+// Il prodotto passa al preventivo solo se e' stato scelto davvero, non perche' era gia' sullo schermo
+['click', 'input', 'change'].forEach(n => document.addEventListener(n, e => { if (e.target.closest('#scelta button, #campi, [data-fin]')) stato.scelto = true; }, true));
+if (stato.tipo === 'custom') stato.scelto = false;
 apri(stato.tipo === 'custom' ? 'tubo' : stato.tipo);
 }

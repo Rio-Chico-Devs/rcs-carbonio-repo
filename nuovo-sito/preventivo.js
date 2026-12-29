@@ -1,22 +1,120 @@
 // Pagina Preventivo
 {
+const SETTORI = { industria: 'industria', aerospace: 'aerospace e droni', nautica: 'nautica', sport: 'articoli sportivi' };
+const MAX_MB = 15, MAX_FILE = 5; // in tutto: oltre, molte caselle rifiutano l'email
+const FORMATI = /\.(pdf|step|stp|iges|igs|dxf|dwg|stl|jpe?g|png|webp|hei[cf])$/i; // non in "accept": i telefoni bloccherebbero i file CAD
+const modulo = $('#modulo'), campi = modulo.elements, nota = $('#f-note'), invia = $('#invia'), allegati = $('#f-file');
+const testo = n => campi[n].value.trim();
+let file = [], inCorso = false;
+
+/* ---- Prodotto: quello scelto, oppure da descrivere ---- */
+const libero = () => !stato.scelto || stato.tipo === 'custom';
+const prodotto = () => !stato.scelto ? 'Da definire' : libero() ? 'Componente su misura' : PRODOTTI[stato.tipo].nome;
 const mostra = () => {
-  const su = stato.tipo === 'custom', s = { industria: 'industria', aerospace: 'aerospace e droni', nautica: 'nautica', sport: 'articoli sportivi' }[new URLSearchParams(location.hash.slice(1)).get('s')],
-    d = su ? (s ? `Settore ${s}. ` : '') + 'Descrivi il pezzo nelle note' : dati();
-  $('#rNome').textContent = su ? 'Componente su misura' : PRODOTTI[stato.tipo].nome;
+  const su = libero(), s = SETTORI[stato.settore], d = su ? (s ? `Settore ${s}. ` : '') + (stato.scelto ? 'Descrivilo qui sotto.' : 'Scegli un prodotto o descrivilo qui sotto.') : dati().replace(/(\d) mm/g, '$1\u00a0mm');
+  $('#rNome').textContent = stato.scelto ? prodotto() : 'Che cosa ti serve?';
   $('#rDati').textContent = d[0].toUpperCase() + d.slice(1);
   $('#rImg').src = su ? 'img/componenti.webp' : `img/p-${stato.tipo}.webp`;
-  $('.riepilogo a').textContent = su ? 'Vedi prodotti' : 'Modifica';
-  $('#f-note').required = su;
+  $('.riepilogo a').textContent = !stato.scelto ? 'Scegli' : su ? 'Vedi prodotti' : 'Modifica';
+  $('#nTitolo').textContent = su ? 'Descrivi il pezzo' : 'Note';
+  nota.placeholder = (su ? 'Forma, misure, uso previsto, tolleranze' : 'Uso previsto, tolleranze, lavorazioni') + ', tempi';
+  nota.required = su; $('#nObb').hidden = !su; $('#nFac').hidden = su;
 };
-mostra(); addEventListener('hashchange', () => { if (leggi(location.hash)) { ricorda(); mostra(); } });
-$('#f-file').addEventListener('change', e => { $('#fNome').textContent = e.target.files[0]?.name || 'PDF, STEP, DXF o foto'; });
+const unita = () => { $('#qUnita').textContent = testo('fornitura') === 'Continuativa' ? '(pezzi all’anno)' : '(pezzi)'; };
+
+/* ---- Errori: in italiano, sotto il campo, e spariscono appena si corregge ---- */
+modulo.noValidate = true;
+const REGOLE = {
+  'f-qta': v => /\d/.test(v) ? '' : 'Scrivi quanti pezzi, anche circa.',
+  'f-file': () => { const p = file.filter(f => f.perso).map(f => f.name); return p.length ? `Allega di nuovo ${p.join(', ')}, oppure toglilo.` : ''; },
+  'f-note': v => !libero() || v || file.length ? '' : 'Descrivi il pezzo oppure allega un disegno.',
+  'f-nome': v => v ? '' : 'Scrivi nome e cognome.',
+  'f-email': v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : v ? 'Controlla l’email: dev’essere come nome@azienda.it.' : 'Scrivi l’email a cui rispondere.',
+  'f-tel': v => !v || v.replace(/\D/g, '').length > 5 ? '' : 'Controlla il numero: sembra incompleto.'
+};
+const segna = (i, t) => {
+  const box = i.closest('label').parentNode; let p = box.querySelector('.err');
+  if (!p) { if (!t) return; p = document.createElement('p'); p.className = 'err'; p.id = 'e-' + i.id; box.append(p); }
+  p.textContent = t; p.hidden = !t;
+  if (t) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', p.id); } else { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); }
+};
+const controlla = i => { const t = REGOLE[i.id](i.value.trim()); segna(i, t); return !t; };
+const sbagliato = i => i.getAttribute('aria-invalid') === 'true';
+modulo.addEventListener('focusout', e => { const i = e.target; if (REGOLE[i.id] && i !== allegati && (i.value.trim() || sbagliato(i))) controlla(i); });
+
+/* ---- Memoria: quello che si scrive resta se si cambia pagina, finche' la scheda e' aperta (dei file resta solo il nome) ---- */
+const metti = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, prendi = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) {} };
+const salva = () => { const d = {}; new FormData(modulo).forEach((v, k) => { if (typeof v === 'string') d[k] = v; }); metti('rcs-modulo', d); };
+modulo.addEventListener('input', e => { if (e.target === allegati) return; if (e.target.name === 'fornitura') unita(); if (sbagliato(e.target) && !REGOLE[e.target.id](e.target.value.trim())) segna(e.target, ''); salva(); });
+
+/* ---- Disegni ---- */
+const peso = b => b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' KB' : nf(b / 1e6) + ' MB';
+const elenca = () => {
+  $('#fLista').replaceChildren(...file.map(f => {
+    const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
+    s.textContent = f.perso ? `${f.name}: da allegare di nuovo` : f.name; if (f.perso) s.className = 'perso'; else s.title = f.name;
+    const p = document.createElement('small'); p.textContent = f.perso ? '' : peso(f.size);
+    b.type = 'button'; b.textContent = 'Togli'; b.setAttribute('aria-label', 'Togli ' + f.name);
+    b.onclick = () => { file = file.filter(x => x !== f); elenca(); segna(allegati, ''); allegati.focus(); };
+    li.append(s, p, b); return li;
+  }));
+  metti('rcs-file', file.map(f => f.name));
+};
+allegati.addEventListener('change', () => {
+  const no = [];
+  for (const f of allegati.files) {
+    file = file.filter(x => !(x.perso && x.name === f.name));
+    if (!FORMATI.test(f.name)) no.push(`${f.name}: formato non accettato. Vanno bene PDF, STEP, IGES, DXF, DWG, STL e foto.`);
+    else if (file.length >= MAX_FILE) no.push(`${f.name}: puoi allegare al massimo ${MAX_FILE} file.`);
+    else if (file.reduce((t, x) => t + (x.size || 0), f.size) > MAX_MB * 1e6) no.push(`${f.name}: i file superano ${MAX_MB} MB in tutto.`);
+    else if (!file.some(x => x.name === f.name && x.size === f.size)) file.push(f);
+  }
+  allegati.value = ''; elenca(); segna(allegati, no.join(' ')); if (sbagliato(nota)) controlla(nota);
+});
+
+/* ---- Invio ---- */
+const quanti = () => { const q = testo('quantita'), a = testo('fornitura') === 'Continuativa'; return /\D/.test(q) ? q : `${q} ${+q === 1 ? 'pezzo' : 'pezzi'}${a ? ' all’anno' : ''}`; };
+const righe = () => [['Prodotto', prodotto()], ['Misure', libero() ? '' : dati()], ['Settore', libero() && SETTORI[stato.settore]], ['Fornitura', testo('fornitura')], ['Quantità', quanti()], ['Disegni', file.map(f => f.name).join(', ')], ['Note', testo('note')], ['Nome', testo('nome')], ['Azienda', testo('azienda')], ['Email', testo('email')], ['Telefono', testo('telefono')]].filter(r => r[1]);
+const manda = d => new Promise((si, no) => {
+  const x = new XMLHttpRequest(); x.open('POST', modulo.action); x.timeout = 180000;
+  x.upload.onprogress = e => { if (file.length && e.lengthComputable) invia.textContent = `Invio in corso… ${Math.round(e.loaded / e.total * 100)}%`; };
+  x.onload = () => x.status >= 200 && x.status < 300 ? si() : no(x.status); x.onerror = x.ontimeout = () => no(0); x.send(d);
+});
+const fallito = codice => {
+  const p = $('#esito'), a = document.createElement('a'), t = document.createElement('a');
+  a.textContent = 'scrivici dalla tua email'; a.href = 'mailto:grazianorusalen@live.it?subject=' + encodeURIComponent('Richiesta di preventivo') + '&body=' + encodeURIComponent(righe().map(r => r.join(': ')).join('\n'));
+  t.textContent = '0434\u00a0185232'; t.href = 'tel:+390434185232';
+  p.replaceChildren(codice === 413 ? 'I file sono troppo pesanti: togline uno e riprova, oppure ' : codice ? 'La richiesta non è partita. Quello che hai scritto è ancora qui: riprova, oppure ' : 'Sembra che manchi la connessione. Quello che hai scritto è ancora qui: riprova, oppure ', a, ' o chiama lo ', t, '.');
+  p.scrollIntoView({ block: 'center' });
+};
+const riuscito = () => {
+  $('#fEmail').textContent = testo('email'); $('#fProva').hidden = !('prova' in modulo.dataset);
+  $('#fDati').replaceChildren(...righe().filter(r => !/Nome|Azienda|Email/.test(r[0])).flatMap(r => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = r[0]; b.textContent = /Misure|Settore/.test(r[0]) ? r[1][0].toUpperCase() + r[1].slice(1) : r[1]; return [a, b]; }));
+  modulo.hidden = true; $('#fatto').hidden = false; scrollTo(0, 0); $('#fatto .t').focus({ preventScroll: true });
+  // Per la prossima richiesta restano solo i contatti
+  metti('rcs-modulo', Object.fromEntries(['nome', 'azienda', 'email', 'telefono'].map(k => [k, testo(k)]))); metti('rcs-file', []);
+};
+modulo.addEventListener('submit', async e => {
+  e.preventDefault(); if (inCorso) return; $('#esito').textContent = '';
+  const primo = Object.keys(REGOLE).map(id => $('#' + id)).filter(i => !controlla(i))[0]; if (primo) return primo.focus();
+  if ('prova' in modulo.dataset) return riuscito();
+  const d = new FormData(modulo); d.delete('disegno[]'); file.forEach(f => d.append('disegno[]', f, f.name));
+  d.set('prodotto', prodotto()); d.set('misure', libero() ? '' : dati()); d.set('settore', SETTORI[stato.settore] || ''); d.set('modello', libero() ? '' : new URL('index.html' + codice(), location.href).href);
+  inCorso = true; invia.setAttribute('aria-busy', 'true'); invia.textContent = 'Invio in corso…';
+  let guasto; try { await manda(d); } catch (codice) { guasto = [codice]; }
+  inCorso = false; invia.removeAttribute('aria-busy'); invia.textContent = 'Invia richiesta';
+  guasto ? fallito(guasto[0]) : riuscito();
+});
+$('#fCorreggi').addEventListener('click', () => { $('#fatto').hidden = true; modulo.hidden = false; salva(); $('#f-email').focus(); });
+// Dalla tastiera del telefono "avanti" passa al campo dopo, invece di inviare a meta'
+if (matchMedia('(pointer:coarse)').matches) modulo.addEventListener('keydown', e => {
+  const v = $$('#modulo input:not([type=radio]):not([type=file]), #f-note'), n = v[v.indexOf(e.target) + 1];
+  if (e.key === 'Enter' && e.target !== nota && v.includes(e.target) && n) { e.preventDefault(); n.focus(); }
+});
 // Con la tastiera le note finivano sotto la barra in basso
-$('#f-note').addEventListener('focus', e => e.target.scrollIntoView({ block: 'nearest' }));
-// Quello che si e' scritto resta se si torna ai prodotti, finche' la scheda e' aperta (il disegno va riallegato)
-const campi = $$('#modulo [name]:not([type=file])');
-try { const v = JSON.parse(sessionStorage.getItem('rcs-modulo')) || {}; campi.forEach(i => { if (v[i.name]) i.value = v[i.name]; }); } catch (e) {}
-$('#modulo').addEventListener('input', () => { try { sessionStorage.setItem('rcs-modulo', JSON.stringify(Object.fromEntries(campi.map(i => [i.name, i.value])))); } catch (e) {} });
-/* Prototipo: l'invio va collegato in WordPress; a invio riuscito va svuotata la memoria 'rcs-modulo' */
-$('#modulo').addEventListener('submit', e => { e.preventDefault(); $('#esito').textContent = 'Prototipo: la richiesta è completa, ma l’invio non è ancora collegato.'; });
+nota.addEventListener('focus', () => nota.scrollIntoView({ block: 'nearest' }));
+
+const prima = prendi('rcs-modulo') || {}; for (const k in prima) if (campi[k]) campi[k].value = prima[k];
+file = (prendi('rcs-file') || []).map(name => ({ name, perso: true })); if (file.length) elenca();
+mostra(); unita(); addEventListener('hashchange', () => { if (leggi(location.hash)) { ricorda(); mostra(); } });
 }
