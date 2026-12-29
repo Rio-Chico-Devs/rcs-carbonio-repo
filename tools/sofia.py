@@ -1,6 +1,6 @@
 # Sofia Sans per i testi, accanto ai titoli in Teko. Tutto e' scritto nei file: nel CSS i Safari meno recenti ignorano queste correzioni.
 # Un file per peso, non uno variabile: i browser piu' vecchi non applicano i pesi dei caratteri variabili.
-# Uso (serve fonttools[woff]): python3 tools/sofia.py ORIGINALE.woff2 nuovo-sito/fonts
+# Uso (servono fonttools[woff] e skia-pathops, che unisce i pezzi sovrapposti delle lettere): python3 tools/sofia.py ORIGINALE.woff2 nuovo-sito/fonts
 #   originale: pacchetto npm @fontsource-variable/sofia-sans, file sofia-sans-latin-wght-normal.woff2
 import io
 import sys
@@ -8,7 +8,7 @@ from pathlib import Path
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.scaleUpem import scale_upem
-from fontTools.varLib.instancer import instantiateVariableFont
+from fontTools.varLib.instancer import OverlapMode, instantiateVariableFont
 
 # peso nel CSS: peso dell'originale. Cosi' il testo ha lo stesso grigio di Inter, non piu' scuro.
 PESI = {400: 382, 500: 502, 600: 621}
@@ -17,7 +17,7 @@ SOTTO = 240       # spazio sotto la riga; quello sopra e' maiuscole + SOTTO, cos
 
 src, cartella = sys.argv[1], Path(sys.argv[2])
 for peso, vero in PESI.items():
-    f = instantiateVariableFont(TTFont(src), {'wght': vero})
+    f = instantiateVariableFont(TTFont(src), {'wght': vero}, overlap=OverlapMode.REMOVE)
     del f['STAT']
     f.flavor = None
     f.save(b := io.BytesIO())

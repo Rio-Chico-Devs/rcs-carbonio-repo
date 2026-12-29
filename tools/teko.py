@@ -1,10 +1,13 @@
 # Teko ingrandito del 132% e con metriche verticali su misura, scritte nel file: nel CSS i Safari meno recenti le ignorano.
-# Uso (serve fonttools[woff]): python3 tools/teko.py ORIGINALE.woff2 USCITA.woff2 PESO   con l'originale di Google Fonts
+# Le lettere originali sono fatte di pezzi sovrapposti (la o ne ha quattro): uniti, altrimenti alcuni browser scuriscono i bordi dove si toccano.
+# Uso (servono fonttools[woff] e skia-pathops): python3 tools/teko.py ORIGINALE.woff2 USCITA.woff2 PESO   con l'originale di Google Fonts
 import sys
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.removeOverlaps import removeOverlaps
 from fontTools.ttLib.scaleUpem import scale_upem
 src,dst,peso=sys.argv[1:4]; K=1.32
 t=TTFont(src); base=t['head'].unitsPerEm; assert base==1000
+removeOverlaps(t)
 scale_upem(t,round(base*K)); t['head'].unitsPerEm=base
 A,Dn=round(1000*.80*K),round(1000*.18*K)
 h,o=t['hhea'],t['OS/2']; h.ascent,h.descent,h.lineGap=A,-Dn,0
