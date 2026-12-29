@@ -88,8 +88,8 @@ SETTORI = {
 e = html.escape
 
 
-def unito(x):  # numero e unita' di misura non si separano a fine riga
-    return re.sub(r'(\d) (mm|cm|m|metri|metro)\b', r'\1&nbsp;\2', re.sub(r'Ø (\d)', r'Ø&nbsp;\1', x))
+def unito(x):  # le misure non si spezzano a fine riga: "da 6 a 300 mm", "fino a 6 metri"
+    return re.sub(r'(\d) (mm|cm|m|metri|metro|a)\b', r'\1&nbsp;\2', re.sub(r'(Ø|lungo|foro|da|a) (\d)', r'\1&nbsp;\2', x))
 
 
 base = (D / 'settori.html').read_text(encoding='utf8')

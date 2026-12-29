@@ -165,7 +165,7 @@ const letto = (t, f) => {
   // "1.250" puo' essere milleduecentocinquanta o uno virgola venticinque: vale quello possibile per questa misura
   return (gruppi && (segni.length > 1 || va(mila) || !va(dec)) ? mila : dec) * k;
 };
-const riempi = r => r.style.setProperty('--p', (r.max > r.min ? (r.value - r.min) / (r.max - r.min) * 100 : 0) + '%');
+const riempi = r => { const a = +r.min, b = +r.max; r.style.setProperty('--p', (b > a ? (r.value - a) / (b - a) * 100 : 0) + '%'); }; // numeri, non testi: "300" > "6" e' falso
 let fuori = null; // [campo, lato] dell'ultimo valore corretto: a chi l'ha scritto va detto
 const mostraCampi = attivo => { // attivo: la casella in cui si sta scrivendo, da non toccare
   const v = { ...stato.v[stato.tipo] }, chieste = stato.v[stato.tipo], L = limiti(stato.tipo, v);
