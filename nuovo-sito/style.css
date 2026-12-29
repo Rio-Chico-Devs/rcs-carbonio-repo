@@ -201,7 +201,7 @@ section.fasi{padding:0;position:relative}
 }
 
 /* Titoli e numeri in Teko, testi in Saira */
-h1,h2,h3,.tabella dd,.fase b,.peso strong{font-family:var(--titoli);font-weight:600;letter-spacing:0}
+h1,h2,h3,.tabella dd,.fase b,.peso strong{font-family:var(--titoli);font-weight:600;letter-spacing:0;font-variant-ligatures:none}
 h1,h2{line-height:1.03}h3,.tabella dd{font-weight:500;line-height:1.1}
 .pannelli span{background:#ffffffe0}
 
@@ -350,7 +350,7 @@ mark{padding:1px 7px;border-radius:6px;background:#ffe9a8;color:#5a4300;-webkit-
   section,.blocco{padding-top:28px}.blocco,.norme section,.voci div,.tabella div,details,.passi li,.schede article{break-inside:avoid}h2,h3{break-after:avoid}
   .testata .cornice{height:auto;min-height:0;display:block}.testata .cornice img{position:static;height:300px}.testata .racconta{position:static;width:auto;margin:0}
   #prodotti{height:auto;min-height:0;background:none}.intro,.pannello,.scena{position:static;width:auto;max-width:none}.scena{position:relative;height:280px;--t:0px!important;--b:0px;--d:0px;--w:640px;margin-top:14px}#c3d{display:none}#fermo{visibility:visible!important;opacity:1!important}
-  #sumisura,footer,.piede,.legale,#atleti,.fase{break-inside:avoid}.legale{break-before:avoid}footer,.a-fasi footer{margin-top:36px}.piede{padding:20px 0}.piede address a,.piede nav a,.legale .note a{min-height:26px}#atleti{display:block}.pannelli{height:auto;max-width:620px}.pannelli button,.pannelli [aria-pressed=true]{flex:1 1 0;aspect-ratio:3/4}.pannelli span{opacity:1}#sumisura,.mod{padding:0;background:none}.vetro{box-shadow:none;border:1px solid #ccd3d9}
+  #sumisura,footer,.piede,.legale,#atleti,.fase,.contatti{break-inside:avoid}.contatti{grid-template-columns:repeat(2,auto)}.contatti h2,.contatti p{grid-column:1/-1}.contatti{padding-block:8px}.contatti a{min-height:26px;padding-block:2px}.mod{zoom:.8}form textarea{height:auto;min-height:84px;field-sizing:content}main{min-height:0}#preventivo{margin-bottom:0}footer{padding-bottom:0}.piede+.legale{break-before:avoid}footer,.a-fasi footer{margin-top:36px}footer:not(:has(.piede)){margin-top:14px}.piede{padding:20px 0}.piede address a,.piede nav a,.legale .note a{min-height:26px}#atleti{display:block}.pannelli{height:auto;max-width:620px}.pannelli button,.pannelli [aria-pressed=true]{flex:1 1 0;aspect-ratio:3/4}.pannelli span{opacity:1}#sumisura,.mod{padding:0;background:none}.vetro{box-shadow:none;border:1px solid #ccd3d9}
 }
 /* Contrasto elevato di Windows: i cursori e cio' che e' selezionato devono vedersi senza i colori del sito */
 @media(forced-colors:active){
