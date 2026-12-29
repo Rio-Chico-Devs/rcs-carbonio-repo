@@ -1,7 +1,7 @@
-Caratteri usati nel sito, adattati nelle dimensioni (tools/teko.py e tools/sofia.py). Uso commerciale gratuito.
+Caratteri usati nel sito, adattati nelle dimensioni (tools/teko.py e tools/saira.py). Uso commerciale gratuito.
 
 Teko: Copyright 2023 The Teko Project Authors (https://www.github.com/googlefonts/teko)
-Sofia Sans: Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)
+Saira: Copyright 2020 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

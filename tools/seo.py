@@ -74,7 +74,7 @@ def testa(k, titolo, desc):
         '<link rel="icon" href="favicon.ico" sizes="32x32">',
         '<link rel="icon" href="img/icona.svg" type="image/svg+xml">',
         '<link rel="apple-touch-icon" href="img/icona-180.png">',
-        *(f'<link rel="preload" href="fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in ('teko-v23-latin-600', 'sofia-rcs')),
+        *(f'<link rel="preload" href="fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in ('teko-v23-latin-600', 'saira-rcs')),
         *(f'<meta property="og:{a}" content="{e(b)}">' for a, b in (
             ('type', 'website'), ('site_name', 'RCS Carbonio'), ('locale', 'it_IT'), ('url', url(k)), ('title', titolo), ('description', desc),
             ('image', f'{SITO}/img/{img}'), ('image:width', '1200'), ('image:height', '630'), ('image:alt', titolo.split(' | ')[0]))),
