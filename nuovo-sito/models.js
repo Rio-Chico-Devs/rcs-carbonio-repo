@@ -1,4 +1,4 @@
-// Modelli 3D dei prodotti. Unità: mm. Per aggiungere un prodotto: una funzione qui + una voce in PRODOTTI (app.js).
+// Modelli 3D dei prodotti. Unità: mm. Per aggiungere un prodotto: una funzione qui + una voce in PRODOTTI (dati.js).
 window.RCS = (() => {
   const T = THREE, TILE = 16;
   let mats;
@@ -98,7 +98,7 @@ window.RCS = (() => {
       const e = Math.min(w, h) * .3; if (v.f) [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => foro(s, a * (w - e), b * (h - e), Math.min(v.f / 2, e * .7)));
       return [[piastra(s, v.s, m)], false];
     },
-    disco(v, m) { const s = new T.Shape(); s.absarc(0, 0, v.D / 2, 0, Math.PI * 2); if (v.f) foro(s, 0, 0, Math.min(v.f, v.D * .9) / 2); return [[piastra(s, v.s, m)], false]; }
+    disco(v, m) { const s = new T.Shape(); s.absarc(0, 0, v.D / 2, 0, Math.PI * 2); if (v.f) foro(s, 0, 0, v.f / 2); return [[piastra(s, v.s, m)], false]; }
   };
   const pose = { tubo: [.12, .62, .42], conico: [.12, .62, .42], curvo: [.25, .5, 0], telescopico: [.12, .6, .4], piastra: [-.75, .5, .25], disco: [-.8, .45, .2] };
 

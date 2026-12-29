@@ -6,7 +6,7 @@ import sys
 
 SRC = pathlib.Path(__file__).resolve().parent.parent / 'nuovo-sito'
 OUT = pathlib.Path(sys.argv[1])
-shutil.copytree(SRC, OUT, dirs_exist_ok=True, ignore=shutil.ignore_patterns('prove', 'robots.txt', 'sitemap.xml', 'geist*', 'LICENZA-GEIST*'))
+shutil.copytree(SRC, OUT, dirs_exist_ok=True, ignore=shutil.ignore_patterns('prove', 'robots.txt', 'sitemap.xml', '404.html', 'settori.js', 'atleta-scontorno*', 'geist*', 'LICENZA-GEIST*'))
 
 PONTE = '''<style>@media(max-width:899px){.top .tel{margin-right:62px}}</style>
 <script>{
@@ -23,12 +23,11 @@ document.addEventListener('click', e => {
 }</script>
 </body>'''
 
-for f in SRC.glob('*.html'):
+pagine = sorted(f for f in SRC.glob('*.html') if f.name != '404.html')
+for f in pagine:
     t = f.read_text(encoding='utf8').replace('</body>', PONTE)
     t = re.sub(r'index\.html', 'home.html', t)
     (OUT / f.name.replace('index', 'home')).write_text(t, encoding='utf8')
-s = (OUT / 'settori.js').read_text(encoding='utf8').replace('index.html', 'home.html')
-(OUT / 'settori.js').write_text(s, encoding='utf8')
 
 (OUT / 'index.html').write_text('''<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>RCS Carbonio, nuovo sito</title>
@@ -36,7 +35,7 @@ s = (OUT / 'settori.js').read_text(encoding='utf8').replace('index.html', 'home.
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#f7f9fa}body{box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}iframe{display:block;border:0;width:100%;height:100%}</style></head>
 <body><iframe title="Sito RCS Carbonio" src="about:blank"></iframe><script>{
-const pagine = ['home', 'settori', 'industria', 'aerospace', 'nautica', 'sport', 'azienda', 'preventivo', 'privacy'], f = document.querySelector('iframe'); let conf = '';
+const pagine = PAGINE, f = document.querySelector('iframe'); let conf = '';
 const mostra = () => { const p = location.hash.slice(1); f.contentWindow.location.replace(new URL((pagine.includes(p) ? p : 'home') + '.html' + conf, location.href.split('#')[0])); };
 addEventListener('hashchange', mostra);
 addEventListener('message', e => {
@@ -46,4 +45,4 @@ addEventListener('message', e => {
 });
 mostra();
 }</script></body></html>
-''', encoding='utf8')
+'''.replace('PAGINE', str([f.stem.replace('index', 'home') for f in pagine])), encoding='utf8')

@@ -1,9 +1,14 @@
 // Pagina Azienda: lo scorrimento verticale cambia fase dentro la cornice fissa
 {
-const sez = $('.fasi'), passi = $$('.passo'), foto = $$('.cornice img'), testi = $$('.fase'), anni = $$('.anni a'), box = $('.testi'); let ora = -1;
-const misura = () => { box.style.height = testi[Math.max(0, ora)].offsetHeight + 'px'; };
+const sez = $('.fasi'), passi = $$('.passo'), foto = $$('.cornice img'), testi = $$('.fase'), anni = $$('.anni a'), box = $('.testi'), riquadro = $('.racconta'); let ora = -1;
+// Ogni foto sa quanto e' alto il riquadro di testo della sua fase, per tenere il soggetto sopra (--pan nel CSS)
+const misura = () => {
+  const bordo = riquadro.offsetHeight - box.offsetHeight + 10; box.style.height = testi[Math.max(0, ora)].offsetHeight + 'px';
+  foto.forEach((f, i) => f.style.setProperty('--pan', testi[i].offsetHeight + bordo + 'px'));
+};
 const segui = () => {
-  const n = Math.max(0, Math.min(passi.length - 1, Math.round(-sez.getBoundingClientRect().top / passi[0].offsetHeight)));
+  const alto = passi[0].offsetHeight; if (!alto) return; // schermi bassissimi: la storia e' tutta di seguito
+  const n = Math.max(0, Math.min(passi.length - 1, Math.round(-sez.getBoundingClientRect().top / alto)));
   if (n === ora) return; ora = n;
   [foto, testi].forEach(g => g.forEach((e, i) => e.classList.toggle('on', i === n)));
   misura();

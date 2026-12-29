@@ -3,8 +3,11 @@
 // I pulsanti sono gia' nell'HTML, scritti da tools/seo.py: si rifanno solo se dati.js ha prodotti diversi
 if ($$('#scelta [data-tipo]').map(b => b.dataset.tipo).join() !== Object.keys(PRODOTTI).join()) $('#scelta').innerHTML = Object.entries(PRODOTTI).map(([k, p]) => `<button type="button" data-tipo="${k}"><img src="img/p-${k}.webp" alt="" width="92" height="66">${p.nome}</button>`).join('');
 
+// Chi ha chiesto un pezzo fuori elenco, o ha gia' inviato la richiesta, ritrova le ultime misure viste, ma non risultano scelte
+if (!stato.scelto || stato.tipo === 'custom') { const { settore } = stato; stato.tipo = 'tubo'; leggi(prendi('rcs-ultimo')); Object.assign(stato, { scelto: false, settore }); }
+
 /* ---- Scena 3D: pesa, quindi si carica al primo gesto. Fino ad allora, o se il browser non ha il 3D, c'e' l'immagine ferma, identica ---- */
-let R3 = null, scene, cam, perno, ruota, ombra, corrente, visibile = true, rx = 0, ry = 0, tx = 0, ty = 0, diviso = false, quota = 0, prima = 0, moto = 0, onda = 0, prossimo = 0, partito = false;
+let R3 = null, scene, cam, perno, ruota, ombra, corrente, visibile = true, rx = 0, ry = 0, tx = 0, ty = 0, diviso = false, quota = 0, prima = 0, moto = 0, onda = 0, prossimo = 0, partito = false, zona = null;
 const cv = $('#c3d'), scena = $('.scena'), foto = $('#fermo');
 scena.classList.add('gira'); // si puo' ruotare: compare il suggerimento
 const crea = () => {
@@ -16,26 +19,80 @@ const crea = () => {
   ombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(oc), transparent: true, depthWrite: false, toneMapped: false })); ombra.rotation.x = -Math.PI / 2; scene.add(ombra);
 };
 
+/* Inquadratura: il modello non deve uscire dai lati, finire sotto il pannello o coprire il titolo */
+const campione = () => { // un po' di punti della superficie, nella posizione in cui si vedono
+  const P = []; perno.updateMatrixWorld(true);
+  corrente.group.children.forEach(m => { const a = m.geometry.attributes.position, n = Math.max(1, Math.round(a.count / 240)); for (let i = 0; i < a.count; i += n) P.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld)); });
+  return P;
+};
+const titolo = b => { // il rettangolo occupato dalle scritte
+  const r = document.createRange(), q = $$('.intro h1, .intro p').map(e => { r.selectNodeContents(e); return r.getBoundingClientRect(); });
+  return { left: Math.min(...q.map(x => x.left)) - b.left - 16, right: Math.max(...q.map(x => x.right)) - b.left + 16, top: q[0].top - b.top, bottom: q[1].bottom - b.top + 14 };
+};
+const copre = (Q, r) => { // il contorno dei punti Q entra nel rettangolo r?
+  const o = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), S = [...Q].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const mezzo = L => L.reduce((H, p) => { while (H.length > 1 && o(H[H.length - 2], H[H.length - 1], p) <= 0) H.length--; H.push(p); return H; }, []);
+  const H = [...mezzo(S), ...mezzo(S.reverse())];
+  return H.some((a, i) => {
+    const b = H[(i + 1) % H.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12) || 1;
+    for (let k = 0; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n; if (x > r.left && x < r.right && y > r.top && y < r.bottom) return true; }
+  });
+};
+// Computer: quanto abbassare il modello perche' non copra il titolo. Si ricava dal contorno dell'immagine ferma (larghezza/altezza del file e punti
+// in millesimi), quindi vale da subito; il 3D parte dallo stesso margine e arriva nello stesso punto
+const CONTORNI = {
+  tubo: [0.962, [[75,715],[774,258],[804,239],[827,239],[849,255],[866,285],[855,320],[154,801],[126,806],[81,753]]],
+  conico: [0.962, [[73,718],[106,696],[701,331],[816,261],[846,280],[838,301],[721,387],[145,806],[126,806],[81,753]]],
+  curvo: [1.327, [[166,532],[249,449],[415,347],[602,320],[719,358],[839,468],[847,513],[792,586],[197,769],[81,656]]],
+  telescopico: [1.019, [[69,718],[412,495],[813,245],[852,258],[863,280],[860,306],[435,608],[132,815],[103,801],[74,758]]],
+  piastra: [0.997, [[97,242],[127,242],[744,336],[763,355],[884,712],[865,739],[226,720],[173,718],[151,696],[86,282]]],
+  disco: [0.754, [[185,339],[342,277],[574,315],[713,392],[806,495],[816,653],[638,750],[481,739],[303,667],[143,470]]]
+};
+let postoPer = '';
+const posto = () => {
+  const chi = stato.tipo + innerWidth + 'x' + innerHeight, c = CONTORNI[stato.tipo]; if (chi === postoPer) return; postoPer = chi;
+  scena.style.removeProperty('--t'); if (!grande.matches || !c) return;
+  const r = getComputedStyle(scena), n = k => parseFloat(r.getPropertyValue(k)), b = scena.getBoundingClientRect(), s = titolo(b), d = n('--d'), sotto = n('--b'); let t = n('--t');
+  for (; t < s.bottom; t += 10) {
+    const spazio = b.height - t - sotto, h = Math.min(spazio, (Math.min(innerWidth, 1440) - d) / n('--r')) * 1.5, w = h * c[0], x = (b.width - d - w) / 2, y = t + (spazio - h) / 2;
+    if (spazio < 160 || !copre(c[1].map(([a, e]) => [x + a * w / 1000, y + e * h / 1000]), { left: s.left - 10, right: s.right + 10, top: s.top, bottom: s.bottom + 10 })) break;
+  }
+  scena.style.setProperty('--t', t + 'px');
+};
 const inquadra = () => {
   if (!R3) return;
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
   const pr = Math.min(devicePixelRatio, 2); if (cv.width !== Math.floor(w * pr) || cv.height !== Math.floor(h * pr)) { R3.setPixelRatio(pr); R3.setSize(w, h, false); }
-  const largo = innerWidth >= 900, parti = !!corrente?.dividi, pd = largo ? 330 : 0, p0 = innerWidth < 1200 ? 250 : 170, pt = largo ? p0 + (parti ? Math.max(0, Math.min(330, h * .37) - p0) * quota : 0) : 0, pb = largo ? (parti ? 256 : 190) : parti ? 44 : 24;
-  const uw = w - pd, uh = h - pt - pb;
-  cam.aspect = w / h; cam.setViewOffset(w, h, pd / 2, (pb - pt) / 2, w, h);
-  const t = Math.tan(cam.fov * Math.PI / 360);
-  const b = new THREE.Box3().setFromObject(perno), s = b.getSize(new THREE.Vector3());
-  const m = 1.12, d = Math.max(s.y * m / 2 / (t * uh / h), s.x * m / 2 / (t * uw / h));
-  cam.position.set(0, .12 * d, d + s.z * .35); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+  const largo = grande.matches, parti = !!corrente?.dividi, box = cv.getBoundingClientRect(), scritte = largo ? titolo(box) : null;
+  const sx = largo ? scritte.left + 16 : 0, dx = largo ? $('.pannello').getBoundingClientRect().left - box.left : w, regola = getComputedStyle(scena), p0 = parseFloat(regola.getPropertyValue('--t')), pb = parseFloat(regola.getPropertyValue('--b')); // margini scritti nel CSS, gli stessi dell'immagine ferma
+  const uw = largo ? (dx - sx) * 1.12 : w, t = Math.tan(cam.fov * Math.PI / 360), m = 1.12, b = new THREE.Box3().setFromObject(perno), s = b.getSize(new THREE.Vector3());
+  const P = campione(), destra = dx - 8; let Q, pt = largo ? p0 + (parti ? Math.max(0, Math.min(330, h * .37) - p0) * quota : 0) : 0;
+  cam.aspect = w / h;
+  for (; ; pt += 10) {
+    const uh = h - pt - pb; let d = Math.max(s.y * m / 2 / (t * uh / h), s.x * m / 2 / (t * uw / h));
+    cam.setViewOffset(w, h, (w - sx - dx) / 2, (pb - pt) / 2, w, h);
+    for (let i = 0; i < 12; i++, d *= 1.05) {
+      cam.position.set(0, .12 * d, d + s.z * .35); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+      Q = P.map(p => { const q = p.clone().project(cam); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; });
+      if (Q.every(q => q[0] > 8 && q[0] < destra)) break;
+    }
+    if (!scritte || pt >= scritte.bottom || uh < 160 || !copre(Q, scritte)) break;
+  }
+  const xs = Q.map(q => q[0]), ys = Q.map(q => q[1]); zona = [Math.min(...xs) - 40, Math.min(...ys) - 40, Math.max(...xs) + 40, Math.max(...ys) + 40];
   ombra.position.y = b.min.y - .12; ombra.scale.set(s.x * 1.25, Math.max(s.z, .5) * 1.5, 1);
 };
 // a sezioni divise i pezzi si mettono quasi in orizzontale, cosi' restano grandi
 const posa = () => { const [x, y, z] = corrente.posa; if (corrente.dividi) corrente.dividi(quota); ruota.rotation.set(x + .1 * quota, y, z - (z - .1) * quota); };
 const nota = corto => { $('#nota').textContent = (corto ? 'Vista accorciata. ' : '') + 'Trascina per ruotare'; };
-const ferma = () => { nota(/tubo|conico|telescopico/.test(stato.tipo)); const src = `img/g-${stato.tipo}.webp`; if (foto.getAttribute('src') !== src) { foto.src = src; foto.alt = PRODOTTI[stato.tipo].nome + ' in fibra di carbonio'; } };
+const ferma = () => {
+  nota(/tubo|conico|telescopico/.test(stato.tipo));
+  const src = `img/g-${stato.tipo}.webp`; if (foto.getAttribute('src') === src) return;
+  foto.previousElementSibling.srcset = src.replace('.', '-l.'); foto.src = src; foto.alt = PRODOTTI[stato.tipo].nome + ' in fibra di carbonio';
+};
 // l'immagine ferma mostra le misure di partenza: con altre misure il 3D serve subito
-const daFoto = () => stato.fin === 'lucida' && PRODOTTI[stato.tipo].campi.every(f => stato.v[stato.tipo][f.k] === f.val);
+const daFoto = () => { const v = val(); return stato.fin === 'lucida' && PRODOTTI[stato.tipo].campi.every(f => v[f.k] === f.val); };
 const modello = () => {
+  scena.dataset.forma = stato.tipo; posto();
   if (!R3 || R3.getContext().isContextLost()) { ferma(); if (!daFoto()) presto(); return; }
   if (corrente) { ruota.remove(corrente.group); RCS.libera(corrente.group); }
   corrente = RCS.build(stato.tipo, val(), stato.fin); ruota.add(corrente.group);
@@ -61,7 +118,11 @@ const muovi = () => { if (!prossimo && R3 && corrente) prossimo = requestAnimati
 let giu = null;
 cv.addEventListener('pointerdown', e => { giu = [e.clientX, e.clientY, tx, ty]; moto = 0; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => { if (!giu) return; ty = giu[3] + (e.clientX - giu[0]) * .009; tx = Math.max(-1.2, Math.min(1.2, giu[2] + (e.clientY - giu[1]) * .006)); muovi(); });
-cv.addEventListener('pointerup', () => giu = null);
+cv.addEventListener('pointerup', e => { // un tocco senza trascinare gira il pezzo di 45 gradi
+  if (giu && Math.hypot(e.clientX - giu[0], e.clientY - giu[1]) < 6) { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (!zona || (x > zona[0] && y > zona[1] && x < zona[2] && y < zona[3])) { ty += Math.PI / 4; muovi(); } }
+  giu = null;
+});
+cv.addEventListener('keydown', e => { const v = { ArrowLeft: [0, -.4], ArrowRight: [0, .4], ArrowUp: [-.25, 0], ArrowDown: [.25, 0] }[e.key]; if (!v) return; e.preventDefault(); moto = 0; tx = Math.max(-1.2, Math.min(1.2, tx + v[0])); ty += v[1]; muovi(); });
 cv.addEventListener('pointercancel', () => { if (giu) [, , tx, ty] = giu; giu = null; muovi(); }); // il dito stava scorrendo la pagina
 const ascolta = () => {
   new ResizeObserver(() => { perno.rotation.set(0, 0, 0); perno.updateMatrixWorld(true); inquadra(); disegna(); }).observe(cv);
@@ -75,68 +136,88 @@ const carica = src => new Promise((ok, no) => { const s = document.createElement
 const pausa = () => new Promise(ok => setTimeout(ok)); // tra un lavoro pesante e l'altro passano tocchi e scorrimento
 const avvia = async () => {
   if (partito) return; partito = true;
-  try { await carica('three.min.js'); await pausa(); await carica('models.js'); await pausa(); crea(); await pausa(); modello(); ascolta(); scena.classList.add('viva'); } catch (e) { R3 = null; scena.classList.remove('gira'); }
+  try { await carica('three.min.js'); await pausa(); await carica('models.js'); await pausa(); crea(); await pausa(); modello(); ascolta(); scena.classList.add('viva'); } catch (e) { R3 = null; scena.classList.remove('gira'); cv.removeAttribute('tabindex'); }
 };
 const presto = () => document.readyState === 'complete' ? avvia() : addEventListener('load', avvia, { once: true });
 ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'scroll', 'keydown'].forEach(e => addEventListener(e, avvia, { passive: true, once: true }));
 
 /* ---- Pannello ---- */
+// La scelta si scrive anche nell'indirizzo: tornando indietro o ricaricando le misure restano
+let dopo; const indirizzo = () => { clearTimeout(dopo); if (stato.scelto && location.hash !== codice()) try { history.replaceState(null, '', codice()); } catch (e) {} };
+document.addEventListener('click', e => { if (e.target.closest('a')) indirizzo(); }, true);
 const aggiorna = () => {
   const p = PRODOTTI[stato.tipo], g = p.vol(val()) / 1000 * DENSITA;
   $('#peso').textContent = g >= 1000 ? nf(g / 1000, 2) + ' kg' : nf(g, g < 10 ? 1 : 0) + ' g';
   $$('[data-fin]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fin === stato.fin));
-  ricorda();
+  ricorda(); clearTimeout(dopo); dopo = setTimeout(indirizzo, 400);
 };
-// Telescopico: il cursore dello spessore si ferma dove le sezioni non entrerebbero piu'
-const limita = () => {
-  if (stato.tipo !== 'telescopico') return;
-  const v = stato.v.telescopico, m = spessoreMax(v), campo = $('#campi [data-k=s]').closest('.campo'); v.s = Math.min(v.s, m);
-  campo.querySelectorAll('input').forEach(i => { if (i.type === 'range') { i.max = m; i.value = v.s; riempi(i); } else if (i !== document.activeElement || letto(i.value) > m) i.value = scritto(v.s); });
-  let p = campo.querySelector('.limite'); if (!p) { p = document.createElement('p'); p.className = 'limite'; p.setAttribute('role', 'status'); campo.append(p); }
-  const testo = m < 4 ? `Massimo ${nf(m)} mm con ${v.n} sezioni` : ''; if (p.textContent !== testo) p.textContent = testo;
-};
-// campi di testo e non type=number: li' un browser non italiano legge 2,5 come 25
-const scritto = n => String(n).replace('.', ','), letto = s => parseFloat(s.replace(',', '.'));
 let attesa; const ricalcola = () => { aggiorna(); cancelAnimationFrame(attesa); attesa = requestAnimationFrame(modello); };
-const riempi = r => r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%');
-const apri = tipo => {
-  stato.tipo = tipo; const p = PRODOTTI[tipo], v = stato.v[tipo];
-  $('#nome').textContent = p.nome; $('#desc').textContent = p.desc;
-  $('#campi').innerHTML = p.campi.map(f => { const a = `data-k="${f.k}" aria-label="${f.nome}${f.u ? ', ' + f.u : ''}"`; return `<div class="campo"><span>${f.nome}${f.u ? `<span class="un">,&nbsp;${f.u}</span>` : ''}</span><span class="num"><button type="button" class="piu" data-passo="-1" aria-label="Diminuisci: ${f.nome}">−</button><input type="text" inputmode="decimal" autocomplete="off" ${a} value="${scritto(v[f.k])}"><button type="button" class="piu" data-passo="1" aria-label="Aumenta: ${f.nome}">+</button><span class="u">${f.u}</span></span><input type="range" ${a} min="${f.min}" max="${f.max}" step="${f.step}" value="${v[f.k]}"></div>`; }).join('');
-  $$('#campi input[type=range]').forEach(riempi);
-  $$('[data-tipo]').forEach(b => { const on = b.dataset.tipo === tipo; b.setAttribute('aria-pressed', on); if (on) { const s = $('#scelta'); s.scrollTo({ left: b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2, behavior: fermo ? 'auto' : 'smooth' }); } });
-  tx = ty = 0; diviso = false; quota = 0; moto = 1; limita(); ricalcola();
+const campo = k => PRODOTTI[stato.tipo].campi.find(f => f.k === k), scritto = n => String(n).replace('.', ',');
+// Caselle di testo e non type=number: li' un browser non italiano legge 2,5 come 25.
+// Si legge quello che chi compila voleva scrivere: 1.250 - 1 250 - 1,5 m - 80 cm - Ø50
+const letto = (t, f) => {
+  const m = t.replace(/(\d)[\s'’]+(?=\d{3}(?!\d))/g, '$1').match(/(-?\d[\d.,]*)\s*([a-z]*)/i); if (!m) return NaN;
+  const n = m[1].replace(/[.,]+$/, ''), u = m[2].toLowerCase(), k = f.u !== 'mm' ? 1 : /^(cm|cent)/.test(u) ? 10 : /^(m|mt|metr[oi])$/.test(u) ? 1000 : 1;
+  const segni = n.match(/[.,]/g) || [], p = n.split(/[.,]/), mila = +p.join(''), dec = segni.length ? +(p.slice(0, -1).join('') + '.' + p[p.length - 1]) : +n;
+  const va = x => x * k >= f.min && x * k <= f.max, gruppi = segni.length && new Set(segni).size === 1 && !/^-?0/.test(n) && p.slice(1).every(x => x.length === 3);
+  // "1.250" puo' essere milleduecentocinquanta o uno virgola venticinque: vale quello possibile per questa misura
+  return (gruppi && (segni.length > 1 || va(mila) || !va(dec)) ? mila : dec) * k;
+};
+const riempi = r => r.style.setProperty('--p', (r.max > r.min ? (r.value - r.min) / (r.max - r.min) * 100 : 0) + '%');
+let fuori = null; // [campo, lato] dell'ultimo valore corretto: a chi l'ha scritto va detto
+const mostraCampi = attivo => { // attivo: la casella in cui si sta scrivendo, da non toccare
+  const v = { ...stato.v[stato.tipo] }, chieste = stato.v[stato.tipo], L = limiti(stato.tipo, v);
+  $$('#campi .campo').forEach(b => {
+    const r = b.querySelector('[type=range]'), t = b.querySelector('[type=text]'), p = b.querySelector('.limite'), k = r.dataset.k, l = L[k], u = campo(k).u;
+    r.min = l.min; r.max = l.max; r.value = v[k]; riempi(r); if (t !== attivo) t.value = scritto(v[k]);
+    const lato = l.maxPer && chieste[k] >= l.max ? 'max' : l.minPer && chieste[k] <= l.min ? 'min' : fuori && fuori[0] === k ? fuori[1] : '';
+    const testo = lato && l[lato] ? `${lato === 'max' ? 'Massimo' : 'Minimo'} ${nf(l[lato], 2)}${u === '°' || u === '%' ? u : u && ' ' + u}${l[lato + 'Per'] || (k === 'a' ? '' : `. ${lato === 'max' ? 'Di più' : 'Di meno'}? Scrivicelo`)}` : '';
+    if (p.textContent !== testo) p.textContent = testo;
+  });
+};
+const scrivi = (k, n, attivo) => {
+  const l = limiti(stato.tipo, { ...stato.v[stato.tipo] })[k]; fuori = n > l.max ? [k, 'max'] : n < l.min ? [k, 'min'] : null;
+  stato.v[stato.tipo][k] = tonda(campo(k), Math.min(l.max, Math.max(l.min, n))); stato.scelto = true;
+  if (k === 'a') diviso = false; // l'apertura si vede solo a sezioni unite
+  mostraCampi(attivo); ricalcola();
 };
 const imposta = (e, fine) => {
-  const i = e.target, k = i.dataset.k; if (!k) return; const f = PRODOTTI[stato.tipo].campi.find(x => x.k === k); let n = letto(i.value);
-  if (isNaN(n)) { if (!fine) return; n = stato.v[stato.tipo][k]; }
-  if (!fine && i.type === 'text' && (n < f.min || n > f.max)) return;
-  n = Math.min(f.max, Math.max(f.min, n)); stato.v[stato.tipo][k] = n;
-  i.closest('.campo').querySelectorAll('input').forEach(x => { const r = x.type === 'range'; if (x !== i || fine) x.value = r ? n : scritto(n); if (r) riempi(x); });
-  if (k === 'a') diviso = false; // l'apertura si vede solo a sezioni unite
-  limita(); ricalcola();
+  const i = e.target, k = i.dataset.k; if (!k) return; if (i.type === 'range') return scrivi(k, +i.value);
+  const n = letto(i.value, campo(k)); if (fine) return isNaN(n) ? mostraCampi() : scrivi(k, n); // vuoto o illeggibile: torna la misura di prima
+  const l = limiti(stato.tipo, { ...stato.v[stato.tipo] })[k]; if (n >= l.min && n <= l.max) scrivi(k, n, i); // mentre si scrive si aspetta un valore possibile
 };
-// se il dito stava scorrendo la pagina, il cursore toccato torna al suo valore
-let tocco = null; const c0 = $('#campi');
-c0.addEventListener('pointerdown', e => { tocco = e.target.type === 'range' ? [e.target, stato.v[stato.tipo][e.target.dataset.k]] : null; });
-c0.addEventListener('pointercancel', () => { if (!tocco) return; const [i, n] = tocco; tocco = null; requestAnimationFrame(() => { i.value = n; i.dispatchEvent(new Event('change', { bubbles: true })); }); });
-$('#campi').addEventListener('input', e => imposta(e)); $('#campi').addEventListener('change', e => imposta(e, true));
-const passo = (i, verso) => { const f = PRODOTTI[stato.tipo].campi.find(x => x.k === i.dataset.k); i.value = scritto(+(stato.v[stato.tipo][f.k] + verso * f.step).toFixed(2)); i.dispatchEvent(new Event('change', { bubbles: true })); };
-c0.addEventListener('keydown', e => { const v = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (v && e.target.type === 'text') { e.preventDefault(); passo(e.target, v); } });
+const passo = (k, n) => { const s = campo(k).step, x = val()[k] / s; scrivi(k, +(((n > 0 ? Math.floor(x + 1e-6) : Math.ceil(x - 1e-6)) + n) * s).toFixed(2)); }; // va ai valori tondi
+const apri = tipo => {
+  stato.tipo = tipo; const p = PRODOTTI[tipo];
+  $('#nome').textContent = p.nome; $('#desc').textContent = p.desc;
+  $('#campi').innerHTML = p.campi.map(f => { const a = `data-k="${f.k}" aria-label="${f.nome}${f.u ? ', ' + f.u : ''}"`; return `<div class="campo"><span>${f.nome}${f.u ? `<span class="un">, ${f.u}</span>` : ''}</span><span class="num"><button type="button" class="piu" data-passo="-1" aria-label="Diminuisci: ${f.nome}">−</button><input type="text" inputmode="decimal" autocomplete="off" ${a}><button type="button" class="piu" data-passo="1" aria-label="Aumenta: ${f.nome}">+</button><span class="u">${f.u}</span></span><input type="range" ${a} step="${f.step}"><p class="limite" role="status"></p></div>`; }).join('');
+  $$('[data-tipo]').forEach(b => { const on = b.dataset.tipo === tipo; b.setAttribute('aria-pressed', on); if (on) { const s = $('#scelta'); s.scrollTo({ left: b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2, behavior: fermo ? 'auto' : 'smooth' }); } });
+  tx = ty = 0; diviso = false; quota = 0; moto = 1; fuori = null; mostraCampi(); ricalcola();
+};
+const c0 = $('#campi'); let tocco = null, tieni = 0, ripetuti = 0;
+c0.addEventListener('input', e => imposta(e)); c0.addEventListener('change', e => imposta(e, true));
+c0.addEventListener('keydown', e => { const v = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (v && e.target.type === 'text') { e.preventDefault(); passo(e.target.dataset.k, v); } });
+const diChi = b => b.parentElement.querySelector('input').dataset.k;
+c0.addEventListener('pointerdown', e => {
+  const i = e.target, b = i.closest('.piu'); tocco = i.type === 'range' ? [i.dataset.k, stato.v[stato.tipo][i.dataset.k], stato.scelto, prendi('rcs')] : null; ripetuti = 0;
+  if (!b || e.button) return; // tenendo premuto + o - la misura corre
+  const avanti = () => { ripetuti++; passo(diChi(b), b.dataset.passo * (ripetuti > 14 ? 5 : 1)); tieni = setTimeout(avanti, 90); }; tieni = setTimeout(avanti, 420);
+});
+['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, () => clearTimeout(tieni)));
+// se il dito stava scorrendo la pagina, il cursore toccato torna com'era e il prodotto non risulta scelto
+c0.addEventListener('pointercancel', () => { if (!tocco) return; const [k, n, s, m] = tocco; tocco = null; requestAnimationFrame(() => { stato.v[stato.tipo][k] = n; stato.scelto = s; metti('rcs', m); fuori = null; mostraCampi(); ricalcola(); }); });
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.tipo) apri(b.dataset.tipo);
+  if (b.dataset.tipo) { stato.scelto = true; apri(b.dataset.tipo); }
   if (b.id === 'dividi') { diviso = !diviso; b.textContent = diviso ? 'Unisci sezioni' : 'Dividi sezioni'; muovi(); }
-  if (b.dataset.passo) passo(b.parentElement.querySelector('input'), +b.dataset.passo);
-  if (b.dataset.fin) { stato.fin = b.dataset.fin; ricalcola(); }
+  if (b.dataset.passo) { if (ripetuti && e.detail) ripetuti = 0; else passo(diChi(b), +b.dataset.passo); }
+  if (b.dataset.fin) { stato.fin = b.dataset.fin; stato.scelto = true; ricalcola(); }
 });
 
 /* ---- Mobile: sfondo pieno quando il 3D resta fisso in alto ---- */
-const fissa = () => scena.classList.toggle('fissa', innerWidth < 900 && scrollY > 20 && scena.getBoundingClientRect().top <= 1);
+const fissa = () => scena.classList.toggle('fissa', !grande.matches && scrollY > 20 && scena.getBoundingClientRect().top <= 1);
 addEventListener('scroll', fissa, { passive: true });
+addEventListener('resize', posto); document.fonts?.ready.then(() => { postoPer = ''; posto(); if (R3 && corrente) { inquadra(); muovi(); } });
 addEventListener('hashchange', () => { if (leggi(location.hash) && stato.tipo !== 'custom') apri(stato.tipo); });
-// Il prodotto passa al preventivo solo se e' stato scelto davvero, non perche' era gia' sullo schermo
-['click', 'input', 'change'].forEach(n => document.addEventListener(n, e => { if (e.target.closest('#scelta button, #campi, [data-fin]')) stato.scelto = true; }, true));
-if (stato.tipo === 'custom') stato.scelto = false;
-apri(stato.tipo === 'custom' ? 'tubo' : stato.tipo);
+apri(stato.tipo);
 }

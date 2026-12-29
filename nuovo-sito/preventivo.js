@@ -1,6 +1,6 @@
 // Pagina Preventivo
 {
-const SETTORI = { industria: 'industria', aerospace: 'aerospace e droni', nautica: 'nautica', sport: 'articoli sportivi' };
+const SETTORI = { industria: 'industria e automazione', aerospace: 'aerospace e droni', nautica: 'nautica', sport: 'articoli sportivi' };
 const MAX_MB = 15, MAX_FILE = 5; // in tutto: oltre, molte caselle rifiutano l'email
 const FORMATI = /\.(pdf|step|stp|iges|igs|dxf|dwg|stl|jpe?g|png|webp|hei[cf])$/i; // non in "accept": i telefoni bloccherebbero i file CAD
 const modulo = $('#modulo'), campi = modulo.elements, nota = $('#f-note'), invia = $('#invia'), allegati = $('#f-file');
@@ -11,16 +11,18 @@ let file = [], inCorso = false;
 const libero = () => !stato.scelto || stato.tipo === 'custom';
 const prodotto = () => !stato.scelto ? 'Da definire' : libero() ? 'Componente su misura' : PRODOTTI[stato.tipo].nome;
 const mostra = () => {
-  const su = libero(), s = SETTORI[stato.settore], d = su ? (s ? `Settore ${s}. ` : '') + (stato.scelto ? 'Descrivilo qui sotto.' : 'Scegli un prodotto o descrivilo qui sotto.') : dati().replace(/(\d) mm/g, '$1\u00a0mm');
+  const su = libero(), s = SETTORI[stato.settore], d = su ? (s ? `Settore ${s}. ` : '') + (stato.scelto ? 'Descrivilo qui sotto.' : 'Scegli un prodotto o descrivilo qui sotto.') : dati().replace(/(\d) mm/g, '$1\u00a0mm') + (s ? `. Settore ${s}` : '');
   $('#rNome').textContent = stato.scelto ? prodotto() : 'Che cosa ti serve?';
   $('#rDati').textContent = d[0].toUpperCase() + d.slice(1);
   $('#rImg').src = su ? 'img/componenti.webp' : `img/p-${stato.tipo}.webp`;
-  $('.riepilogo a').textContent = !stato.scelto ? 'Scegli' : su ? 'Vedi prodotti' : 'Modifica';
+  $('.riepilogo a').textContent = !stato.scelto ? 'Scegli un prodotto' : su ? 'Vedi i prodotti' : 'Modifica'; $('#rTogli').hidden = su;
   $('#nTitolo').textContent = su ? 'Descrivi il pezzo' : 'Note';
-  nota.placeholder = (su ? 'Forma, misure, uso previsto, tolleranze' : 'Uso previsto, tolleranze, lavorazioni') + ', tempi';
+  nota.placeholder = su ? 'Forma, misure, uso previsto, tolleranze, tempi' : 'Altre misure o pezzi, uso previsto, tolleranze, lavorazioni, tempi';
   nota.required = su; $('#nObb').hidden = !su; $('#nFac').hidden = su;
 };
 const unita = () => { $('#qUnita').textContent = testo('fornitura') === 'Continuativa' ? '(pezzi all’anno)' : '(pezzi)'; };
+
+$('#rTogli').addEventListener('click', () => { const s = stato.settore; dimentica(); stato.settore = s; mostra(); $('.riepilogo a').focus(); });
 
 /* ---- Errori: in italiano, sotto il campo, e spariscono appena si corregge ---- */
 modulo.noValidate = true;
@@ -40,11 +42,14 @@ const segna = (i, t) => {
 };
 const controlla = i => { const t = REGOLE[i.id](i.value.trim()); segna(i, t); return !t; };
 const sbagliato = i => i.getAttribute('aria-invalid') === 'true';
-modulo.addEventListener('focusout', e => { const i = e.target; if (REGOLE[i.id] && i !== allegati && (i.value.trim() || sbagliato(i))) controlla(i); });
+// L'avviso sposta quello che sta sotto: se si esce dal campo toccando un pulsante, compare solo dopo, altrimenti il tocco andrebbe perso
+let premuto = false; addEventListener('pointerdown', () => { premuto = true; }, true); ['pointerup', 'pointercancel'].forEach(e => addEventListener(e, () => { premuto = false; }, true));
+const poi = f => setTimeout(() => premuto ? poi(f) : f(), 150);
+modulo.addEventListener('focusout', e => { const i = e.target; if (REGOLE[i.id] && i !== allegati) poi(() => { if (i !== document.activeElement && (i.value.trim() || sbagliato(i))) controlla(i); }); });
 
 /* ---- Memoria: quello che si scrive resta se si cambia pagina, finche' la scheda e' aperta (dei file resta solo il nome) ---- */
-const metti = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, prendi = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) {} };
-const salva = () => { const d = {}; new FormData(modulo).forEach((v, k) => { if (typeof v === 'string') d[k] = v; }); metti('rcs-modulo', d); };
+const scrivi = (k, v) => metti(k, JSON.stringify(v)), rileggi = k => { try { return JSON.parse(prendi(k)); } catch (e) {} };
+const salva = () => { const d = {}; new FormData(modulo).forEach((v, k) => { if (typeof v === 'string') d[k] = v; }); scrivi('rcs-modulo', d); };
 modulo.addEventListener('input', e => { if (e.target === allegati) return; if (e.target.name === 'fornitura') unita(); if (sbagliato(e.target) && !REGOLE[e.target.id](e.target.value.trim())) segna(e.target, ''); salva(); });
 
 /* ---- Disegni ---- */
@@ -58,7 +63,7 @@ const elenca = () => {
     b.onclick = () => { file = file.filter(x => x !== f); elenca(); segna(allegati, ''); allegati.focus(); };
     li.append(s, p, b); return li;
   }));
-  metti('rcs-file', file.map(f => f.name));
+  scrivi('rcs-file', file.map(f => f.name));
 };
 allegati.addEventListener('change', () => {
   const no = [];
@@ -74,7 +79,7 @@ allegati.addEventListener('change', () => {
 
 /* ---- Invio ---- */
 const quanti = () => { const q = testo('quantita'), a = testo('fornitura') === 'Continuativa'; return /\D/.test(q) ? q : `${q} ${+q === 1 ? 'pezzo' : 'pezzi'}${a ? ' all’anno' : ''}`; };
-const righe = () => [['Prodotto', prodotto()], ['Misure', libero() ? '' : dati()], ['Settore', libero() && SETTORI[stato.settore]], ['Fornitura', testo('fornitura')], ['Quantità', quanti()], ['Disegni', file.map(f => f.name).join(', ')], ['Note', testo('note')], ['Nome', testo('nome')], ['Azienda', testo('azienda')], ['Email', testo('email')], ['Telefono', testo('telefono')]].filter(r => r[1]);
+const righe = () => [['Prodotto', prodotto()], ['Misure', libero() ? '' : dati()], ['Settore', SETTORI[stato.settore]], ['Fornitura', testo('fornitura')], ['Quantità', quanti()], ['Disegni', file.map(f => f.name).join(', ')], ['Note', testo('note')], ['Nome', testo('nome')], ['Azienda', testo('azienda')], ['Email', testo('email')], ['Telefono', testo('telefono')]].filter(r => r[1]);
 const manda = d => new Promise((si, no) => {
   const x = new XMLHttpRequest(); x.open('POST', modulo.action); x.timeout = 180000;
   x.upload.onprogress = e => { if (file.length && e.lengthComputable) invia.textContent = `Invio in corso… ${Math.round(e.loaded / e.total * 100)}%`; };
@@ -92,7 +97,8 @@ const riuscito = () => {
   $('#fDati').replaceChildren(...righe().filter(r => !/Nome|Azienda|Email/.test(r[0])).flatMap(r => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = r[0]; b.textContent = /Misure|Settore/.test(r[0]) ? r[1][0].toUpperCase() + r[1].slice(1) : r[1]; return [a, b]; }));
   modulo.hidden = true; $('#fatto').hidden = false; scrollTo(0, 0); $('#fatto .t').focus({ preventScroll: true });
   // Per la prossima richiesta restano solo i contatti
-  metti('rcs-modulo', Object.fromEntries(['nome', 'azienda', 'email', 'telefono'].map(k => [k, testo(k)]))); metti('rcs-file', []);
+  scrivi('rcs-modulo', Object.fromEntries(['nome', 'azienda', 'email', 'telefono'].map(k => [k, testo(k)]))); scrivi('rcs-file', []);
+  metti('rcs', ''); try { history.replaceState(null, '', location.pathname); } catch (e) {} // quello inviato non parte due volte
 };
 modulo.addEventListener('submit', async e => {
   e.preventDefault(); if (inCorso) return; $('#esito').textContent = '';
@@ -114,7 +120,7 @@ if (matchMedia('(pointer:coarse)').matches) modulo.addEventListener('keydown', e
 // Con la tastiera le note finivano sotto la barra in basso
 nota.addEventListener('focus', () => nota.scrollIntoView({ block: 'nearest' }));
 
-const prima = prendi('rcs-modulo') || {}; for (const k in prima) if (campi[k]) campi[k].value = prima[k];
-file = (prendi('rcs-file') || []).map(name => ({ name, perso: true })); if (file.length) elenca();
+const prima = rileggi('rcs-modulo') || {}; for (const k in prima) if (campi[k]) campi[k].value = prima[k];
+file = (rileggi('rcs-file') || []).map(name => ({ name, perso: true })); if (file.length) elenca();
 mostra(); unita(); addEventListener('hashchange', () => { if (leggi(location.hash)) { ricorda(); mostra(); } });
 }
