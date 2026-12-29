@@ -22,7 +22,7 @@ SETTORI = {
         elenco='Rulli industriali, bracci robotici, cilindri di precisione e particolari su disegno.', link='Carbonio per l’industria',
         title='Rulli e tubi in carbonio per l’industria su misura | RCS',
         desc='Rulli in carbonio, tubi per bracci robotici, cilindri e particolari su disegno per macchinari e automazione. Dal prototipo alla serie.',
-        h1='Rulli e tubi in carbonio per l’industria', lead='Parti in movimento più leggere hanno meno inerzia: le macchine accelerano meglio e si sollecitano meno.',
+        h1='Rulli e tubi in carbonio per l’industria', lead='Parti in movimento più leggere hanno meno inerzia: le&nbsp;macchine accelerano meglio e si sollecitano meno.',
         fascia=('storia-oggi', 1600, 900, 1000, 900, 'Scaffali pieni di tubi in carbonio', 'Tubi in carbonio nella nostra officina'),
         h2='Che cosa produciamo per le macchine',
         voci=[('Rulli industriali', 'Per macchine da stampaggio, laminazione, coating e processi continui.'),
@@ -64,7 +64,7 @@ SETTORI = {
               ('Accessori aftermarket', 'Ricambi e parti su misura per armatori e imbarcazioni da diporto.')],
         misure=[('Diametri', 'da 6 a 300 mm'), ('Lunghezze', 'fino a 6 metri per pezzo'), ('Profili', 'tondi, ovali o su disegno'), ('Laminazione', 'definita insieme al cantiere'), ('Finiture', 'lucida, opaca, trattamenti protettivi')],
         prodotti=[('conico', 'Tubo per albero', 'Ø 90–60 mm, lungo 6 m', 'D=90&d=60&s=4&L=6000'), ('tubo', 'Tangone', 'Ø 70 mm, lungo 3 m', 'D=70&s=2.5&L=3000'), ('telescopico', 'Asta telescopica', '3 sezioni da 1,5 m', 'D=50&s=2&n=3&L=1500&a=70'), ('tubo', 'Asse timone', 'Ø 60 mm, lungo 1,2 m', 'D=60&s=8&L=1200')],
-        faq=[('Il carbonio si rovina con l’acqua salata?', 'La fibra di carbonio non arrugginisce. Va curata la protezione della superficie dal sole e va isolato il contatto diretto con parti in alluminio, che altrimenti possono corrodersi.'),
+        faq=[('Il carbonio si rovina con l’acqua salata?', 'La fibra di carbonio non arrugginisce. Va&nbsp;curata la protezione della superficie dal sole e va isolato il contatto diretto con parti in alluminio, che altrimenti possono corrodersi.'),
              ('Quali dati servono per un albero o un tangone?', 'Lunghezza, piano velico o carico previsto, attacchi e attrezzatura da montare. Se hai il disegno del progettista, allegalo alla richiesta.'),
              ('Lavorate con cantieri per forniture ripetute?', 'Sì. Una volta approvato il primo pezzo, le specifiche restano la base per le produzioni successive.')]),
     'sport': dict(

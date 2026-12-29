@@ -1,5 +1,8 @@
-/* Testi in Sofia Sans: un solo file per tutti i pesi, gia' tarato per stare accanto a Teko (tools/sofia.py) */
-@font-face{font-family:Sofia;font-weight:400 700;font-display:swap;src:url(fonts/sofia-rcs.woff2)}
+/* Testi in Sofia Sans, tarato per stare accanto a Teko (tools/sofia.py); un file per peso: i browser vecchi non applicano quelli dei caratteri variabili */
+@font-face{font-family:Sofia;font-weight:400;font-display:swap;src:url(fonts/sofia-rcs.woff2)}
+@font-face{font-family:Sofia;font-weight:500;font-display:swap;src:url(fonts/sofia-rcs-500.woff2)}
+@font-face{font-family:Sofia;font-weight:600;font-display:swap;src:url(fonts/sofia-rcs-600.woff2)}
+b,strong{font-weight:600}
 /* Teko e' stretto e basso: nei due file e' gia' ingrandito del 132% (tools/teko.py). Farlo qui con size-adjust non basta, i Safari meno recenti lo ignorano */
 @font-face{font-family:Teko;font-weight:500;font-display:swap;src:url(fonts/teko-v23-latin-500.woff2)}
 @font-face{font-family:Teko;font-weight:600 700;font-display:swap;src:url(fonts/teko-v23-latin-600.woff2)}
@@ -18,7 +21,7 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--carta);color:var(--ink);font:1rem/1.5 var(--font),Riserva,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;padding-bottom:calc(92px + var(--basso));-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ol{margin:0;padding:0}p,li{text-wrap:balance;text-wrap:pretty}h1,h2,h3,summary,.tessera p,.piede p{text-wrap:balance}h1,h2{letter-spacing:-.03em;line-height:1.06}h1{font-size:clamp(34px,5.2vw,calc(64*var(--u)))}h2{font-size:clamp(28px,3.6vw,calc(46*var(--u)))}
-a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:auto}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}a,button,summary,label{touch-action:manipulation}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:auto}button,input,textarea,select{font:inherit;color:inherit;margin:0}button{cursor:pointer;border:0;background:none}a,button,summary,label{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--blu);outline-offset:2px}
 .icone{position:absolute;width:0;height:0}svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 section{padding:calc(88px + var(--alto)) var(--g) 0}
@@ -82,7 +85,7 @@ footer{padding:0 var(--g) 24px;color:var(--soft);font-size:.9375rem}.legale{disp
   .top{left:var(--g);right:var(--g);max-width:none;padding-left:22px}.top nav{position:absolute;left:50%;transform:translateX(-50%)}.top nav a{padding:10px 16px;border-radius:99px;font-weight:500}.top nav a:hover{background:#10161c0d}.top nav a.qui{color:var(--blu)}
   #prodotti{position:relative;height:max(calc(var(--vh)*100),720px);max-height:calc(1040*var(--u));padding:0;background:linear-gradient(var(--carta),#e3eaef 60%,var(--carta))}
   .scena{position:absolute;inset:0;height:auto}.nota{bottom:calc(176*var(--u));right:calc(352*var(--u))}
-  .intro{position:absolute;z-index:1;top:calc(118*var(--u));left:0;max-width:min(calc(620*var(--u)),52vw);pointer-events:none}
+  .intro{position:absolute;z-index:1;top:calc(118*var(--u));left:0;max-width:min(calc(620*var(--u)),52vw);pointer-events:none}.intro p span::before{content:"\a";white-space:pre}
   .scelta{position:absolute;bottom:22px;left:0;right:calc(352*var(--u) + var(--g));padding-block:10px}
   .scelta button{flex:1 1 0;min-width:0}.scelta img{width:calc(92*var(--u));height:calc(66*var(--u))}
   .pannello{position:absolute;right:var(--g);bottom:32px;width:calc(352*var(--u));margin:0}
@@ -252,7 +255,7 @@ main:focus{outline:0}a,button,input,textarea,summary{scroll-margin:96px 0 24px}@
 @media(min-width:900px) and (min-height:481px){.piede{grid-template-columns:1.4fr 1.2fr .6fr;gap:calc(48*var(--u));padding:calc(48*var(--u)) 0}.piede nav{display:grid;align-content:start}.piede h2{font-size:calc(32*var(--u))}}
 /* Tabelle su due colonne anche su telefono: pagine piu' corte */
 @media(min-width:350px) and (max-width:699px){.tabella{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.tabella div{align-content:start;padding:12px 0}.tabella dd{font-size:1.125rem}}
-.file{position:relative}.scegli{display:flex;align-items:center;gap:10px;min-height:48px;padding:5px;border:1px solid #c9d2da;border-radius:14px;background:#fff}.scegli b{flex:none;padding:7px 13px;border-radius:99px;background:#0069a714;color:var(--blu);font-weight:600}.scegli span{font-weight:400;font-size:.875rem;line-height:1.2;color:var(--soft)}
+.file{position:relative}.scegli{display:flex;align-items:center;gap:10px;min-height:48px;padding:5px;border:1px solid #c9d2da;border-radius:14px;background:#fff}.scegli b{flex:none;padding:7px 13px;border-radius:99px;background:#0069a714;color:var(--blu);font-weight:600}.scegli span{padding-right:8px;font-weight:400;font-size:.875rem;line-height:1.2;color:var(--soft);text-wrap:balance}
 .file input[type=file]{position:absolute;inset:auto 0 0;height:48px;opacity:0;cursor:pointer}.file:focus-within .scegli{outline:3px solid var(--blu);outline-offset:2px}.dopo{font-size:.875rem;color:var(--soft);text-align:center;text-wrap:balance}.dopo a{color:var(--blu);text-decoration:underline;padding:14px 0}
 /* Modulo del preventivo: su computer a sinistra il pezzo, a destra chi lo chiede, tutto senza scorrere */
 .parte{display:contents}
@@ -275,7 +278,7 @@ form i{font-style:normal;color:var(--blu);font-weight:600}form small{font-size:.
 @media(max-width:899px),(max-height:480px){.parti .nota{left:var(--g);right:auto;bottom:8px;max-width:150px;text-align:left}}
 @media(min-width:900px) and (min-height:481px){#dividi{right:auto;left:calc(50% - 176*var(--u));transform:translateX(-50%);bottom:calc(204*var(--u))}}
 /* Computer con schermo basso: il pannello non finisce sotto il menu */
-@media(min-width:900px) and (min-height:481px){.pannello{max-height:calc(calc(var(--vh)*100) - 110px);overflow-y:auto;scrollbar-width:thin}}
+@media(min-width:900px) and (min-height:481px){.pannello{max-height:calc(calc(var(--vh)*100) - 110px);overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}}
 @media(min-width:900px) and (min-height:481px) and (max-height:884px){.pannello input[type=range]{height:28px}.pannello .campo input[type=text]{height:36px}.pannello .riga{padding-block:4px}.limite{line-height:15px}}
 @media(min-width:900px) and (min-height:481px){.pannello>.btn{position:sticky;bottom:0;z-index:1}}
 @media(min-width:900px) and (min-height:481px) and (max-height:884px){.pannello{gap:8px;padding-block:16px}#campi:empty{min-height:208px}}
@@ -342,7 +345,7 @@ mark{padding:1px 7px;border-radius:6px;background:#ffe9a8;color:#5a4300;-webkit-
 }
 @media(max-width:479px) and (max-height:300px){.scena{position:relative;top:auto;height:150px;margin:0;padding:0;--t:0px}.testata .cornice{height:auto;min-height:0;border-radius:24px}.testata .cornice img{display:none}.testata .racconta{position:static;width:auto;margin:0}.pannelli{height:auto;flex-direction:column}.pannelli button,.pannelli [aria-pressed=true]{flex:none;aspect-ratio:3/4}.pannelli span{opacity:1}}
 @media print{
-  body{background:#fff}.tab,.top nav,.top .tondo,.top .cta,.salta,.scelta,.nota,#dividi,.btn,.piu,input[type=range],.indietro,.riepilogo p,.contatti a[target]{display:none!important}
+  body{background:#fff}.tab,.top nav,.top .tondo,.top .cta,.salta,.scelta,.nota,#dividi,.btn,.piu,input[type=range],.indietro,.riepilogo p{display:none!important}
   section,.blocco{padding-top:28px}.blocco,.norme section,.voci div,.tabella div,details,.passi li,.schede article{break-inside:avoid}h2,h3{break-after:avoid}
   .testata .cornice{height:auto;min-height:0;display:block}.testata .cornice img{position:static;height:300px}.testata .racconta{position:static;width:auto;margin:0}
   #prodotti{height:auto;min-height:0;background:none}.intro,.pannello,.scena{position:static;width:auto;max-width:none}.scena{position:relative;height:280px;--t:0px!important;--b:0px;--d:0px;--w:640px;margin-top:14px}#c3d{display:none}#fermo{visibility:visible!important;opacity:1!important}
