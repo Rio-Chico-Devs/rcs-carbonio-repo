@@ -4,7 +4,7 @@ window.RCS = (() => {
   let mats;
 
   function trama() {
-    const n = 8, c = 32, cv = document.createElement('canvas'); cv.width = cv.height = n * c;
+    const n = 8, c = 64, cv = document.createElement('canvas'); cv.width = cv.height = n * c;
     const g = cv.getContext('2d');
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const warp = (x + y) % 4 < 2, L = warp ? 50 : 20;
@@ -35,6 +35,9 @@ window.RCS = (() => {
       lucida: new T.MeshPhysicalMaterial({ map, roughness: .42, metalness: .35, clearcoat: 1, clearcoatRoughness: .06, side: T.DoubleSide }),
       opaca: new T.MeshPhysicalMaterial({ map, roughness: .62, metalness: .2, clearcoat: 0, side: T.DoubleSide })
     };
+    // Una faccia piana riflette la luce tutta insieme: con la vernice dei tubi, a certi angoli la trama sparirebbe
+    mats.lucida.piana = new T.MeshPhysicalMaterial({ map, roughness: .6, metalness: .2, clearcoat: .22, clearcoatRoughness: .06, side: T.DoubleSide });
+    mats.opaca.piana = new T.MeshPhysicalMaterial({ map, roughness: .82, metalness: .1, clearcoat: 0, side: T.DoubleSide });
   }
 
   // Tubo lungo un percorso: path = [{p, x, y}] (centro + due assi della sezione)
@@ -72,14 +75,14 @@ window.RCS = (() => {
   function piastra(shape, s, mat) {
     const g = new T.ExtrudeGeometry(shape, { depth: s, bevelEnabled: true, bevelSize: .4, bevelThickness: .4, bevelSegments: 2, curveSegments: 64 });
     const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / TILE, u.getY(i) / TILE);
-    return new T.Mesh(g, mat);
+    return new T.Mesh(g, mat.piana);
   }
   const foro = (sh, x, y, r) => { const h = new T.Path(); h.absarc(x, y, r, 0, Math.PI * 2, true); sh.holes.push(h); };
 
   const forme = {
-    tubo(v, m) { const L = Math.min(v.L, v.D * 9); return [[sweep(retta(-L / 2, L / 2), () => v.D / 2, () => v.D / 2 - v.s, m)], L < v.L]; },
+    tubo(v, m) { const L = PRODOTTI.tubo.mostra(v); return [[sweep(retta(-L / 2, L / 2), () => v.D / 2, () => v.D / 2 - v.s, m)], L < v.L]; },
     conico(v, m) {
-      const L = Math.min(v.L, Math.max(v.D, v.d) * 9), r = t => (v.D + (v.d - v.D) * t) / 2;
+      const L = PRODOTTI.conico.mostra(v), r = t => (v.D + (v.d - v.D) * t) / 2;
       return [[sweep(retta(-L / 2, L / 2, 12), r, t => Math.max(0, r(t) - v.s), m)], L < v.L];
     },
     curvo(v, m) {
@@ -88,7 +91,7 @@ window.RCS = (() => {
       return [[sweep(path, () => v.D / 2, () => v.D / 2 - v.s, m)], false];
     },
     telescopico(v, m) {
-      const L = Math.min(v.L, v.D * 4), passo = L * (.12 + .78 * v.a / 100), out = [], raggi = [];
+      const L = PRODOTTI.telescopico.mostra(v), passo = L * (.12 + .78 * v.a / 100), out = [], raggi = [];
       for (let i = 0; i < v.n; i++) { const r = v.D / 2 - i * (v.s + .25); const k = sweep(retta(0, L), () => r, () => r - v.s, m); k.position.x = i * passo; out.push(k); raggi.push(r); }
       return [out, L < v.L, { L, raggi }];
     },

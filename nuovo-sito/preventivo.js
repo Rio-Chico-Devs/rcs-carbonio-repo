@@ -42,6 +42,8 @@ const segna = (i, t) => {
 };
 const controlla = i => { const t = REGOLE[i.id](i.value.trim()); segna(i, t); return !t; };
 const sbagliato = i => i.getAttribute('aria-invalid') === 'true';
+// Porta al campo con etichetta e avviso a meta' schermo, quando gli avvisi hanno gia' preso posto: lo scorrimento automatico del browser a volte lo lasciava sotto il menu
+const vai = i => { i.focus({ preventScroll: true }); requestAnimationFrame(() => i.closest('label').parentNode.scrollIntoView({ block: 'center' })); };
 // L'avviso sposta quello che sta sotto: se si esce dal campo toccando un pulsante, compare solo dopo, altrimenti il tocco andrebbe perso
 let premuto = false; addEventListener('pointerdown', () => { premuto = true; }, true); ['pointerup', 'pointercancel'].forEach(e => addEventListener(e, () => { premuto = false; }, true));
 const poi = f => setTimeout(() => premuto ? poi(f) : f(), 150);
@@ -102,7 +104,7 @@ const riuscito = () => {
 };
 modulo.addEventListener('submit', async e => {
   e.preventDefault(); if (inCorso) return; $('#esito').textContent = '';
-  const primo = Object.keys(REGOLE).map(id => $('#' + id)).filter(i => !controlla(i))[0]; if (primo) return primo.focus();
+  const primo = Object.keys(REGOLE).map(id => $('#' + id)).filter(i => !controlla(i))[0]; if (primo) return vai(primo);
   if ('prova' in modulo.dataset) return riuscito();
   const d = new FormData(modulo); d.delete('disegno[]'); file.forEach(f => d.append('disegno[]', f, f.name));
   d.set('prodotto', prodotto()); d.set('misure', libero() ? '' : dati()); d.set('settore', SETTORI[stato.settore] || ''); d.set('modello', libero() ? '' : new URL('index.html' + codice(), location.href).href);
@@ -111,7 +113,7 @@ modulo.addEventListener('submit', async e => {
   inCorso = false; invia.removeAttribute('aria-busy'); invia.textContent = 'Invia richiesta';
   guasto ? fallito(guasto[0]) : riuscito();
 });
-$('#fCorreggi').addEventListener('click', () => { $('#fatto').hidden = true; modulo.hidden = false; salva(); $('#f-email').focus(); });
+$('#fCorreggi').addEventListener('click', () => { $('#fatto').hidden = true; modulo.hidden = false; salva(); vai($('#f-email')); });
 // Dalla tastiera del telefono "avanti" passa al campo dopo, invece di inviare a meta'
 if (matchMedia('(pointer:coarse)').matches) modulo.addEventListener('keydown', e => {
   const v = $$('#modulo input:not([type=radio]):not([type=file]), #f-note'), n = v[v.indexOf(e.target) + 1];

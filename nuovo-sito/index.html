@@ -39,6 +39,13 @@
   <symbol id="i-azienda" viewBox="0 0 24 24"><path d="M4 20V10l5 3v-3l5 3V5h6v15Z"/></symbol>
   <symbol id="i-preventivo" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></symbol>
   <symbol id="i-tel" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3Z"/></symbol>
+  <symbol id="i-ingrandisci" viewBox="0 0 24 24"><path d="M14.500 4H20v5.500M20 4l-6.500 6.500M9.500 20H4v-5.500M4 20l6.500-6.500"/></symbol>
+  <symbol id="i-chiudi" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-ruota" viewBox="0 0 24 24"><path d="M20.500 13.500c.300-.500.500-1 .500-1.500 0-2.500-4-4.500-9-4.500S3 9.500 3 12s4 4.500 9 4.500c1.200 0 2.400-.100 3.500-.300M13 13.500l2.700 2.700-2.700 2.700M8.800 6.500C9.600 4.300 10.700 3 12 3c2.500 0 4.500 4 4.500 9"/></symbol>
+  <symbol id="i-sposta" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9.500 5.500 12 3l2.500 2.500M9.500 18.500 12 21l2.500-2.500M5.500 9.500 3 12l2.500 2.500M18.500 9.500 21 12l-2.500 2.500"/></symbol>
+  <symbol id="i-meno" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-piu" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
+  <symbol id="i-ricentra" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></symbol>
 </svg>
 
 <header class="top vetro">
@@ -56,10 +63,17 @@
     <p>Dal prototipo alla grande serie, per le aziende. <span>Scegli la forma, imposta le misure, chiedi il preventivo.</span></p>
   </div>
   <div class="scena">
+    <div id="vista" class="vista" tabindex="-1">
+    <div class="testa-vista vetro"><div><p id="vNome" class="t">Tubo dritto</p><p id="vDati"></p></div><button type="button" id="chiudi" class="tondo" aria-label="Chiudi la vista grande"><svg><use href="#i-chiudi"/></svg></button></div>
     <picture><source media="(min-width:900px)" srcset="img/g-tubo-l.webp"><img id="fermo" src="img/g-tubo.webp" alt="Tubo dritto in fibra di carbonio" width="716" height="744" fetchpriority="high"></picture>
-    <canvas id="c3d" role="img" tabindex="0" aria-label="Anteprima 3D del prodotto scelto. Si ruota con le frecce."></canvas>
-    <p id="nota" class="nota"></p>
-    <button type="button" id="dividi" class="vetro">Dividi sezioni</button>
+    <canvas id="c3d" role="img" tabindex="0" aria-label="Anteprima 3D del prodotto scelto. Si ruota con le frecce, si ingrandisce con Invio."></canvas>
+    <div class="aiuti"><p id="nota" class="nota"></p><button type="button" id="dividi" class="vetro">Dividi sezioni</button><button type="button" id="ingrandisci" class="vetro" aria-label="Ingrandisci il pezzo"><svg><use href="#i-ingrandisci"/></svg><span>Ingrandisci</span></button></div>
+    <div class="comandi vetro" role="group" aria-label="Comandi del 3D">
+      <span class="modi"><button type="button" data-modo="ruota" aria-pressed="true"><svg><use href="#i-ruota"/></svg>Ruota</button><button type="button" data-modo="sposta" aria-pressed="false"><svg><use href="#i-sposta"/></svg>Sposta</button></span>
+      <button type="button" data-zoom="-1" aria-label="Riduci"><svg><use href="#i-meno"/></svg></button><button type="button" data-zoom="1" aria-label="Ingrandisci"><svg><use href="#i-piu"/></svg></button>
+      <button type="button" id="ricentra"><svg><use href="#i-ricentra"/></svg>Ricentra</button>
+    </div>
+    </div>
   </div>
   <div id="scelta" class="scelta" role="group" aria-label="Scegli il prodotto"><!-- prodotti --><button type="button" data-tipo="tubo" aria-pressed="true"><img src="img/p-tubo.webp" alt="" width="92" height="66">Tubo dritto</button><button type="button" data-tipo="conico" aria-pressed="false"><img src="img/p-conico.webp" alt="" width="92" height="66">Tubo conico</button><button type="button" data-tipo="curvo" aria-pressed="false"><img src="img/p-curvo.webp" alt="" width="92" height="66">Tubo curvo</button><button type="button" data-tipo="telescopico" aria-pressed="false"><img src="img/p-telescopico.webp" alt="" width="92" height="66">Telescopico</button><button type="button" data-tipo="piastra" aria-pressed="false"><img src="img/p-piastra.webp" alt="" width="92" height="66">Piastra</button><button type="button" data-tipo="disco" aria-pressed="false"><img src="img/p-disco.webp" alt="" width="92" height="66">Disco</button><!-- /prodotti --></div>
   <div class="pannello vetro">
@@ -144,6 +158,7 @@
 </footer>
 <!-- faq --><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Producete anche grandi quantità?", "acceptedAnswer": {"@type": "Answer", "text": "Sì. Realizziamo tubi e componenti in carbonio su specifica, dal prototipo alla produzione in serie. Verifichiamo prima la fattibilità dell’ordine, poi prepariamo un preventivo dedicato."}}, {"@type": "Question", "name": "Lavorate su disegno del cliente?", "acceptedAnswer": {"@type": "Answer", "text": "Sì, anche per geometrie che non trovi nel configuratore: rinforzi strutturali, parti meccaniche, particolari da testare. Puoi allegare il disegno alla richiesta di preventivo."}}, {"@type": "Question", "name": "Quali misure potete realizzare?", "acceptedAnswer": {"@type": "Answer", "text": "Tubi con diametro da 6 a 300 mm, spessore da 0,5 a 10 mm e lunghezza fino a 6 metri; piastre e dischi fino a 1 metro, con spessore da 0,5 a 20 mm. Le combinazioni si valutano caso per caso, in base all’uso previsto."}}, {"@type": "Question", "name": "Che cosa serve per avere un preventivo?", "acceptedAnswer": {"@type": "Answer", "text": "Forma, misure, quantità e uso previsto. Se ci sono, aggiungi tolleranze, lavorazioni e finitura richieste."}}, {"@type": "Question", "name": "Perché scegliere RCS come fornitore?", "acceptedAnswer": {"@type": "Answer", "text": "Parli con chi produce e prima di partire valutiamo insieme la fattibilità. Seguiamo le tue specifiche invece di adattarti a un catalogo, per il singolo prototipo e per le grandi quantità. Il metodo e la cura nella lavorazione vengono da decenni di esperienza sui compositi."}}, {"@type": "Question", "name": "Perché scegliere il carbonio al posto di acciaio o alluminio?", "acceptedAnswer": {"@type": "Answer", "text": "Per il peso, prima di tutto: a parità di volume un componente in fibra di carbonio pesa circa un quinto dell’acciaio e poco più della metà dell’alluminio. In più è rigido e non arrugginisce."}}]}</script><!-- /faq -->
 <script src="dati.js"></script>
+<script src="pezzo.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
