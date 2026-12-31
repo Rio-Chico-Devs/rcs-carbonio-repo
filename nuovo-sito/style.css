@@ -299,6 +299,14 @@ form i{font-style:normal;color:var(--blu);font-weight:600}form small{font-size:.
 
 /* Dati legali. <mark> = dato ancora da inserire: sparisce quando lo si scrive */
 .legale{display:grid;gap:4px}.legale p{display:flex;flex-wrap:wrap;gap:2px 18px}.legale strong{color:var(--testo);font-weight:600}.legale .note{align-items:center;gap:0 20px}.legale .note a{display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+/* Social, le icone del sito di prima: tondi in rilievo che, passandoci sopra o premendoli, diventano una conca, e il logo si accende. Col dito ci pensa dati.js, con .su */
+.social{display:grid;grid-template-columns:repeat(3,1fr) auto;max-width:400px;padding:12px 0 24px}
+.social a{--d:clamp(50px,16.5vw,65px);position:relative;display:grid;place-items:center;width:var(--d);height:var(--d);border-radius:50%;color:var(--blu);background:var(--carta);box-shadow:8px 8px 16px #a3b1c6,-4px -4px 8px #fff;transition:box-shadow .4s,color .4s}
+.social a::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 6px 6px 12px #a3b1c6,inset -4px -4px 8px #fff;opacity:0;transition:opacity .4s}
+.social svg{position:relative;width:43%;height:43%;fill:currentColor;stroke:none;filter:drop-shadow(0 0 3px #0099ff00) drop-shadow(0 0 8px #0099ff00);transition:filter .4s,transform .4s}
+@media(hover:hover){.social a:hover{color:#008fee;box-shadow:8px 8px 16px #a3b1c600,-4px -4px 8px #fff0}.social a:hover::before{opacity:1}.social a:hover svg{filter:drop-shadow(0 0 3px #0099ff80) drop-shadow(0 0 8px #0099ff66);transform:scale(1.05)}}
+.social a:is(.su,:focus-visible){color:#008fee;box-shadow:8px 8px 16px #a3b1c600,-4px -4px 8px #fff0}.social a:is(.su,:focus-visible)::before{opacity:1}.social a:is(.su,:focus-visible) svg{filter:drop-shadow(0 0 3px #0099ff80) drop-shadow(0 0 8px #0099ff66);transform:scale(1.05)}
+@media(min-width:700px){.legale{grid-template-columns:1fr auto;column-gap:40px}.legale p{grid-column:1}.legale .note{grid-column:1/-1}.social+p{align-self:end}.social+p+p{align-self:start}.social{grid-area:1/2/span 2;display:flex;gap:20px;max-width:none;padding:12px 0}.social a{--d:calc(65*var(--u))}}
 mark{padding:1px 7px;border-radius:6px;background:#ffe9a8;color:#5a4300;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .testo{padding:calc(104px + var(--alto)) var(--g) 0}.testo h1{font-size:clamp(34px,5vw,calc(56*var(--u)))}.testo .lead{margin-top:10px}.testo p:not(.lead){margin-top:10px;color:var(--testo);line-height:1.6;max-width:37em;text-wrap:pretty}.testo p a{color:var(--blu);text-decoration:underline;text-underline-offset:3px}.testo p strong{color:var(--ink);font-weight:600}.testo code{font:inherit;white-space:nowrap}
 /* Privacy e termini: il succo in tre voci, poi le sezioni in griglia, da leggere riga per riga senza risalire la pagina */
@@ -347,7 +355,7 @@ mark{padding:1px 7px;border-radius:6px;background:#ffe9a8;color:#5a4300;-webkit-
 }
 @media(max-width:479px) and (max-height:300px){.scena{position:relative;top:auto;height:150px;margin:0;padding:0;--t:0px}.testata .cornice{height:auto;min-height:0;border-radius:24px}.testata .cornice img{display:none}.testata .racconta{position:static;width:auto;margin:0}.pannelli{height:auto;flex-direction:column}.pannelli button,.pannelli [aria-pressed=true]{flex:none;aspect-ratio:3/4}.pannelli span{opacity:1}}
 @media print{
-  body{background:#fff}.tab,.top nav,.top .tondo,.top .cta,.salta,.scelta,.aiuti,.testa-vista,.comandi,.btn,.piu,input[type=range],.indietro,.riepilogo p{display:none!important}
+  body{background:#fff}.tab,.top nav,.top .tondo,.top .cta,.salta,.scelta,.aiuti,.testa-vista,.comandi,.social,.btn,.piu,input[type=range],.indietro,.riepilogo p{display:none!important}
   section,.blocco{padding-top:28px}.blocco,.norme section,.voci div,.tabella div,details,.passi li,.schede article{break-inside:avoid}h2,h3{break-after:avoid}
   .testata .cornice{height:auto;min-height:0;display:block}.testata .cornice img{position:static;height:300px}.testata .racconta{position:static;width:auto;margin:0}
   .ampia .vista{position:relative}.ampia .vista::before{display:none}#prodotti{height:auto;min-height:0;background:none}.intro,.pannello,.scena{position:static;width:auto;max-width:none}.scena{position:relative;height:280px;--t:0px!important;--b:0px;--d:0px;--w:640px;margin-top:14px}#c3d{display:none}#fermo{visibility:visible!important;opacity:1!important}
@@ -356,7 +364,7 @@ mark{padding:1px 7px;border-radius:6px;background:#ffe9a8;color:#5a4300;-webkit-
 /* Contrasto elevato di Windows: i cursori e cio' che e' selezionato devono vedersi senza i colori del sito */
 @media(forced-colors:active){
   .vetro,.top,.tab,.scena.fissa,#sumisura,.mod,.ampia .vista::before,.ampia .nota{background:Canvas}body::before,body::after{display:none}
-  .btn,.piu,.scelta button,.seg label,.seg button,.scegli,.comandi button{border:1px solid}.seg label{border-radius:99px}input[type=range]{appearance:auto;-webkit-appearance:auto}
+  .btn,.piu,.scelta button,.seg label,.seg button,.scegli,.comandi button,.social a{border:1px solid}.seg label{border-radius:99px}input[type=range]{appearance:auto;-webkit-appearance:auto}
   [aria-pressed=true],.tre input:checked+span,.qui{outline:3px solid Highlight;outline-offset:-3px}
 }
 /* Chi chiede piu' contrasto nelle impostazioni di iPhone, Mac o Windows */

@@ -144,6 +144,7 @@ def fascia(s):
 
 # ---- le parti che parlano di tutti i settori ----
 piede = re.sub(r'(<nav aria-label="Pagine dei settori">).*?(</nav>)', lambda m: m[1] + ''.join(f'<a href="{k}.html">{s["voce"]}</a>' for k, s in SETTORI.items()) + m[2], piede)
+piede = re.sub(r'(<div class="legale">\s*)(?:<nav class="social".*?</nav>\s*)?', lambda m: m[1] + seo.social(), piede, flags=re.S)
 for f in ('index', 'settori', 'azienda', 'preventivo', 'privacy', 'termini'):
     p = D / f'{f}.html'
     t = p.read_text(encoding='utf8')

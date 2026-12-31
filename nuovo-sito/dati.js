@@ -85,3 +85,12 @@ document.addEventListener('click', e => {
   if (!a || !a.host || via(a) !== via(location) || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault(); scrollTo({ top: 0, behavior: fermo ? 'auto' : 'smooth' });
 });
+// Su iPhone lo stile dei pulsanti premuti (:active, per esempio - e +) funziona solo se la pagina ascolta il tocco
+document.addEventListener('touchstart', () => {}, { passive: true });
+// Col dito non si passa sopra le icone social: si accendono quando le si tocca, e una dopo l'altra la prima volta che compaiono
+const social = $$('.social a'), accendi = (a, si, fra = 0) => setTimeout(() => a.classList.toggle('su', si), fra);
+social.forEach(a => { a.addEventListener('pointerdown', () => a.classList.add('su')); for (const e of ['pointerup', 'pointercancel', 'pointerleave']) a.addEventListener(e, () => accendi(a, false, 300)); });
+if (social.length && !fermo && matchMedia('(hover:none)').matches && window.IntersectionObserver) new IntersectionObserver((viste, o) => {
+  if (!viste[0].isIntersecting) return; o.disconnect();
+  social.forEach((a, i) => { accendi(a, true, 200 + i * 180); accendi(a, false, 950 + i * 180); });
+}, { rootMargin: '0px 0px -90px', threshold: .9 }).observe(social[0].parentNode);

@@ -1,12 +1,18 @@
 {
-  "_come_si_usa": "Dati per footer, privacy e termini. Vuoto: nel sito si legge 'da inserire' in giallo. Se comincia con ? e' una proposta da confermare, in giallo. Dopo ogni modifica: python3 tools/settori.py",
+  "_come_si_usa": "Dati per footer, privacy e termini. Vuoto: nel sito si legge 'da inserire' in giallo. Se comincia con ? e' una proposta da confermare, in giallo. Social: vuoto toglie l'icona; il ? si toglie quando il profilo e' confermato, e da allora lo si segnala anche a Google. Dopo ogni modifica: python3 tools/settori.py",
   "piva": "",
   "sede": "",
   "rea": "",
   "pec": "",
+  "social": {
+    "Facebook": "?https://www.facebook.com/rcscarbonio",
+    "Instagram": "?https://www.instagram.com/rcscarbonio/",
+    "LinkedIn": "?https://www.linkedin.com/company/rcscarbonio",
+    "X": "?https://x.com/rcscarbonio"
+  },
   "fornitori": "?Hostinger per il sito, Microsoft per la posta",
   "extraue": "?Microsoft può trattare i dati anche negli Stati Uniti, in base alla decisione europea sul Data Privacy Framework (UE 2023/1795)",
   "conserva": "?24 mesi",
   "riservatezza": "?Non li mostriamo ad altri clienti e non li pubblichiamo senza il tuo consenso",
-  "aggiornato": "29 dicembre 2026"
+  "aggiornato": "31 dicembre 2026"
 }
