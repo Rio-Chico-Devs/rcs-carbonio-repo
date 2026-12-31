@@ -9,7 +9,7 @@ b,strong{font-weight:600}
 /* Riserve larghe come i caratteri veri: mentre si caricano la pagina non salta */
 @font-face{font-family:Riserva;src:local(Arial),local(ArialMT),local(Roboto),local(Roboto-Regular),local("Liberation Sans");size-adjust:109%}
 @font-face{font-family:"Riserva titoli";src:local("Arial Bold"),local(Arial-BoldMT),local("Roboto Bold"),local(Roboto-Bold),local("Liberation Sans Bold");size-adjust:96%}
-:root{--vh:1vh;color-scheme:light;color-scheme:only light;--font:Saira;--titoli:Teko,"Riserva titoli",system-ui,sans-serif;--carta:#f7f9fa;--ink:#2b3741;--testo:#414d58;--soft:#55616c;--blu:#0069a7;--blu-scuro:#00558a;--blu-velo:#0069a714;--luce:#008fee;--alone:#0099ff73;--linea:#dfe5ea;--fondo:#ebf0f3;--tacca:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--bordo:max(10px,var(--tacca));--g:max(clamp(16px,4vw,48px),calc(var(--tacca) + 10px));--basso:env(safe-area-inset-bottom,0px);--alto:env(safe-area-inset-top,0px)}
+:root{--vh:1vh;color-scheme:light;color-scheme:only light;--font:Saira;--titoli:Teko,"Riserva titoli",system-ui,sans-serif;--carta:#f7f9fa;--ink:#2b3741;--testo:#414d58;--soft:#55616c;--blu:#2f3fb5;--blu-scuro:#273494;--blu-velo:#2f3fb514;--luce:#008fee;--alone:#0099ff73;--linea:#dfe5ea;--fondo:#ebf0f3;--tacca:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--bordo:max(10px,var(--tacca));--g:max(clamp(16px,4vw,48px),calc(var(--tacca) + 10px));--basso:env(safe-area-inset-bottom,0px);--alto:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
 /* svh = schermo con le barre del browser aperte; dove manca ci pensa dati.js */
 @supports(height:1svh){:root{--vh:1svh}}
@@ -368,7 +368,7 @@ mark{padding:1px 7px;border-radius:6px;background:#ffe9a8;color:#5a4300;-webkit-
   [aria-pressed=true],.tre input:checked+span,.qui{outline:3px solid Highlight;outline-offset:-3px}
 }
 /* Chi chiede piu' contrasto nelle impostazioni di iPhone, Mac o Windows */
-@media(prefers-contrast:more){:root{--testo:#26313a;--soft:#333e48;--linea:#7c8791;--blu:#00507f}.vetro,.racconta{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px #55616c}.campo input[type=text],.piu,.scelta button,.seg{box-shadow:0 0 0 1px #55616c}form input,form textarea,.scegli{border-color:#55616c!important}}
+@media(prefers-contrast:more){:root{--testo:#26313a;--soft:#333e48;--linea:#7c8791;--blu:#24308a;--blu-scuro:#1b2469}.vetro,.racconta{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px #55616c}.campo input[type=text],.piu,.scelta button,.seg{box-shadow:0 0 0 1px #55616c}form input,form textarea,.scegli{border-color:#55616c!important}}
 /* Pagina non trovata */
 .vai{display:flex;flex-wrap:wrap;gap:10px}.testo .vai a{color:#fff;text-decoration:none}.testo .vai .chiaro{color:var(--blu);background:#fff;box-shadow:0 0 0 1px #10161c1f}.vai .chiaro:hover{background:#eef4f8}
 
