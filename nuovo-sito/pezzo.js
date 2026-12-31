@@ -95,7 +95,7 @@ const calcola = ampio => {
   }
   const cx = (sx + dx) / 2, cy = (h - pb + pt) / 2; // centro dello spazio; K: pixel per unita' del modello
   return { ...spazio, w, h, cx, cy, K: h / 2 / (TAN * cam.position.length()), cam: cam.position.clone(), limiti: [cx - 8, destra - cx, cy - pt, (largo || ampio ? h - pb : h - Math.min(pb, 10)) - cy],
-    scritte: scritte && !copre(contorno(Q), scritte) && { left: scritte.left - cx, right: scritte.right - cx, top: scritte.top - cy, bottom: scritte.bottom - cy }, terra: B.min.y - .12, ombra: [s.x * 1.25, Math.max(s.z, .5) * 1.5], riposo: misura(null) };
+    scritte: scritte && !copre(contorno(Q), scritte) && { left: scritte.left - cx, right: scritte.right - cx, top: scritte.top - cy, bottom: scritte.bottom - cy }, raggio: Math.max(...Q.map(q => Math.hypot(q[0] - cx, q[1] - cy))), terra: B.min.y - .12, ombra: [s.x * 1.25, Math.max(s.z, .5) * 1.5], riposo: misura(null) };
 };
 // Il pezzo girato di q: quanto occupa e quanto va rimpicciolito perche' stia tutto nel suo spazio (per esempio un tubo messo in piedi)
 const misura = q => {
@@ -234,7 +234,7 @@ const assesta = () => { // zoom nei limiti e pezzo in vista
   comandi(); muovi();
 };
 
-/* ---- Gesti. Nella pagina: un dito sul pezzo lo gira in ogni direzione e la pagina resta ferma, fuori dal pezzo si continua a scorrere.
+/* ---- Gesti. Nella pagina: un dito sul pezzo lo gira in ogni direzione e la pagina resta ferma, ai lati e fuori dalla scena si continua a scorrere.
    Due dita, un tocco o il pulsante aprono la vista grande. Li' un dito gira il pezzo, o lo sposta quando e' ingrandito; due dita lo ingrandiscono e lo spostano ---- */
 const dita = new Map(); let gesto = null, spinta = null, grezzo = null, ultimo = null, singolo = 0, modo = 'ruota', deciso = false, tatto = matchMedia('(pointer:coarse)').matches;
 const tra = () => { const [a, b] = [...dita.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(24, Math.hypot(a.x - b.x, a.y - b.y)) }; };
@@ -242,20 +242,32 @@ const sopra = (x, y, tolleranza = 32) => { // il punto e' sul pezzo? Un tubo e' 
   const r = (corrente ? cv : foto).getBoundingClientRect(); if (corrente) return vicino(sagoma(verso, centro, scala()), x - r.left - base.cx, y - r.top - base.cy)[2] <= tolleranza;
   const c = CONTORNI[stato.tipo]; return vicino((c ? c[1] : [[0, 0], [1000, 0], [1000, 1000], [0, 1000]]).map(([a, e]) => [r.left + a * r.width / 1000, r.top + e * r.height / 1000]), x, y)[2] <= tolleranza;
 };
+// Nella pagina il dito prende il pezzo anche in tutto il cerchio che il pezzo occupa da fermo: girandolo si vede piu' corto, ma lo stesso gesto nello stesso punto
+// deve continuare a girarlo, non scorrere la pagina. Ai lati restano sempre due strisce per scorrere
+const presa = (x, y) => {
+  if (sopra(x, y)) return true; const r = (corrente ? cv : foto).getBoundingClientRect(), s = vista.getBoundingClientRect(), c = CONTORNI[stato.tipo];
+  const cx = r.left + (corrente ? base.cx : r.width / 2), cy = r.top + (corrente ? base.cy : r.height / 2), raggio = corrente ? base.raggio : Math.max(...(c ? c[1] : [[0, 0]]).map(([a, e]) => Math.hypot((a / 1000 - .5) * r.width, (e / 1000 - .5) * r.height)));
+  return Math.hypot(x - cx, y - cy) <= Math.min(raggio + 32, cx - s.left - 48, s.right - cx - 48);
+};
 const inizia = (e, altro) => { const g = { che: '', x: e.clientX, y: e.clientY, t: e.timeStamp, su: true, ...altro }; g.corsa = [[e.timeStamp, g.x, g.y]]; return g; };
 const segui = (che, dx, dy) => che === 'sposta' ? sposta(dx, dy) : (gira(dx, dy), true);
 const ferma2 = e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }; // il secondo dito non scorre la pagina. Solo mentre il primo e' sul pezzo: altrove lo scorrimento non aspetta nessuno
 const afferra = (id, p) => { if (!dita.size) document.addEventListener('touchstart', ferma2, { passive: false }); dita.set(id, p); altre.delete(id); try { cv.setPointerCapture(id); } catch (x) {} };
 const lascia = id => { const c = id === undefined ? dita.clear() : dita.delete(id); if (!dita.size) document.removeEventListener('touchstart', ferma2); return c; };
-const giu = e => {
+const giu = (e, preso) => {
   if (chiude || dita.size > 1 || (e.button && !(aperta && e.button === 2))) return;
   if (corrente) { const r = cv.getBoundingClientRect(); base.x = r.left; base.y = r.top; } // la pagina puo' essere scorsa da quando il pezzo e' stato inquadrato
   tatto = e.pointerType === 'touch'; afferra(e.pointerId, { x: e.clientX, y: e.clientY }); if (tatto && dita.size < 2 && altre.size) afferra(...altre.entries().next().value);
   fermaOnda(true); spinta = null; if (!corrente) setTimeout(suggerisci, 500);
   if (dita.size === 2) { clearTimeout(singolo); ultimo = grezzo = null; const m = tra(); gesto = { che: 'pizzica', d: m.d, s: resa(adatta, zoomM), intero: zoomM === 1, con: corrente, P: pelle(m.x, m.y) }; }
-  else gesto = inizia(e, { su: aperta || !tatto || sopra(e.clientX, e.clientY), altro: e.button === 2 || e.shiftKey });
+  else gesto = inizia(e, { su: preso === true || aperta || !tatto || presa(e.clientX, e.clientY), altro: e.button === 2 || e.shiftKey });
 };
 cv.addEventListener('pointerdown', giu);
+// Il pollice cade spesso sui pulsanti in fondo alla scena: toccandoli funzionano, trascinando si gira il pezzo anche da li'
+for (const b of $$('.aiuti button')) { let da = null;
+  b.addEventListener('pointerdown', e => { da = e.pointerType === 'touch' && !aperta ? e : null; });
+  b.addEventListener('pointermove', e => { if (!da || e.pointerId !== da.pointerId || Math.hypot(e.clientX - da.clientX, e.clientY - da.clientY) < 16) return; const d = da; da = null; giu(d, true); });
+}
 // Il pezzo nella pagina e' basso: nel pizzico un dito cade spesso sul titolo o sulle schede. Basta che l'altro sia sul pezzo
 const altre = new Map(); // dita appoggiate fuori
 document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && e.target !== cv) { if (dita.size === 1) giu(e); else altre.set(e.pointerId, { x: e.clientX, y: e.clientY }); } });
@@ -298,7 +310,7 @@ const scivola = ms => {
   if (!dentro || Math.hypot(s.x, s.y) < .03) { spinta = null; if (s.che === 'sposta') assestaPosto(); }
 };
 // Il browser non deve scorrere o ingrandire la pagina quando il dito e' sul pezzo: glielo si dice al primo contatto, dopo e' tardi
-const blocca = e => { const t = e.targetTouches[0]; if (e.cancelable && (aperta || e.touches.length > 1 || (e.type === 'touchstart' ? sopra(t.clientX, t.clientY) : gesto && (gesto.su || gesto.che)))) e.preventDefault(); };
+const blocca = e => { const t = e.targetTouches[0]; if (e.cancelable && (aperta || e.touches.length > 1 || (e.type === 'touchstart' ? presa(t.clientX, t.clientY) : gesto && (gesto.su || gesto.che)))) e.preventDefault(); };
 cv.addEventListener('touchstart', blocca, { passive: false }); cv.addEventListener('touchmove', blocca, { passive: false });
 const tocca = (x, y) => { // un tocco apre la vista grande. Li' un tocco gira di 45 gradi, o porta al centro il punto toccato; due tocchi ingrandiscono o tornano al pezzo intero
   const ora = performance.now(), doppio = ultimo && ora - ultimo.t < 330 && Math.hypot(x - ultimo.x, y - ultimo.y) < 44; ultimo = doppio ? null : { t: ora, x, y }; clearTimeout(singolo);

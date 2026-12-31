@@ -49,7 +49,7 @@ body::before{content:"";position:fixed;z-index:19;top:0;left:0;right:0;height:ca
 .vista:focus{outline:0}.vista{position:relative;height:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .aiuti{position:absolute;left:var(--g);right:var(--g);bottom:4px;display:flex;align-items:center;gap:8px;pointer-events:none}.scena:not(.gira) .aiuti{display:none}
 .nota{flex:1;align-self:flex-end;font-size:.8125rem;line-height:1.3;color:var(--soft)}
-.aiuti button{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px 0 12px;border-radius:99px;font-size:.9375rem;font-weight:600;color:var(--blu);background:linear-gradient(160deg,#fffffff2,#ffffffd9);pointer-events:auto}.aiuti svg{width:22px;height:22px}
+.aiuti button{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px 0 12px;border-radius:99px;font-size:.9375rem;font-weight:600;color:var(--blu);background:linear-gradient(160deg,#fffffff2,#ffffffd9);pointer-events:auto;touch-action:none}.aiuti svg{width:22px;height:22px}
 #dividi{display:none;padding:0 16px}.parti #dividi{display:flex}
 .scelta{display:flex;gap:8px;overflow-x:auto;padding:8px var(--g) 14px;scroll-snap-type:x proximity;scroll-padding:var(--g);scrollbar-width:none}
 .scelta::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
