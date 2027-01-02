@@ -8,7 +8,7 @@ SRC = pathlib.Path(__file__).resolve().parent.parent / 'nuovo-sito'
 OUT = pathlib.Path(sys.argv[1])
 shutil.copytree(SRC, OUT, dirs_exist_ok=True, ignore=shutil.ignore_patterns('prove', 'robots.txt', 'sitemap.xml', '404.html', 'settori.js', 'atleta-scontorno*', 'geist*', 'LICENZA-GEIST*'))
 
-PONTE = '''<style>@media(max-width:899px){.top .tel{margin-right:62px}}@media(max-width:899px) and (orientation:portrait){#chiudi{margin-right:62px}}</style>
+PONTE = '''<style>@media(max-width:899px){.top .tel{margin-right:62px}}@media(max-width:899px) and (orientation:portrait){#chiudi,#fChiudi{margin-right:62px}}</style>
 <script>{
 const h = document.querySelector('.top .tel'), b = document.createElement('button');
 b.className = 'tondo'; b.id = 'full'; b.setAttribute('aria-label', 'Schermo intero');
@@ -18,7 +18,7 @@ b.onclick = () => parent.postMessage({ schermo: 1 }, '*');
 document.addEventListener('click', e => {
   if (e.defaultPrevented) return;
   const a = e.target.closest('a[href]'), m = a && a.getAttribute('href').match(/^([a-z]+)\\.html(#.*)?$/);
-  if (m) { e.preventDefault(); parent.postMessage({ vai: m[1], conf: m[2] || '' }, '*'); }
+  if (m) { e.preventDefault(); parent.postMessage({ vai: m[1].replace('index', 'home'), conf: m[2] || '' }, '*'); }
 });
 }</script>
 </body>'''

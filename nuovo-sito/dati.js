@@ -16,6 +16,12 @@ const PRODOTTI = {
   disco: { nome: 'Disco', desc: 'Piastra rotonda, con o senza foro centrale.', campi: [c('D', 'Diametro', 20, 1000, 5, 140), c('f', 'Foro centrale', 0, 900, 1, 40, 'mm', 'senza foro'), c('s', 'Spessore', .5, 20, .5, 4)], vol: v => Math.PI / 4 * (v.D ** 2 - v.f ** 2) * v.s, sigla: v => `Ø ${nf(v.D, 2)} × ${nf(v.s, 2)} mm, ${v.f ? `foro Ø ${nf(v.f, 2)} mm` : 'senza foro'}` }
 };
 
+/* ---- Bastoni dello Shop: questa riga la scrive tools/shop.py ---- */
+const BASTONI = { trekking: 'Trekking', gold: 'Gold', 'gold-plus': 'Gold Plus', platinum: 'Platinum' }, PREZZI = { trekking: '', gold: '', 'gold-plus': '', platinum: '' };
+// La lunghezza si puo' scrivere come viene: 155 - 1,55 m - 1550 mm
+const cm = t => { let n = parseFloat(String(t ?? '').replace(',', '.')); if (n < 3) n *= 100; if (n > 500) n /= 10; n = Math.round(n * 2) / 2; return n >= 50 && n <= 250 ? n : 0; };
+const bastone = (b, l) => '#' + new URLSearchParams({ b, ...(l && { l }) });
+
 /* ---- Limiti che dipendono dalle altre misure: [campo, lato, valore, spiegazione] ---- */
 const giu = n => Math.floor(n * 10 + 1e-6) / 10, conD = v => ` con diametro ${nf(v.D, 2)} mm`; // un tubo ha sempre un foro di almeno 1 mm
 const LIMITI = {
@@ -43,28 +49,61 @@ const grande = matchMedia('(min-width:900px) and (min-height:481px)'); // impagi
 const stato = { tipo: 'tubo', fin: 'lucida', v: {}, scelto: false, settore: '' }; // v: misure chieste; scelto: falso finche' chi visita non sceglie qualcosa
 for (const k in PRODOTTI) stato.v[k] = Object.fromEntries(PRODOTTI[k].campi.map(f => [f.k, f.val]));
 // Le misure valide: sono queste che si vedono nel pannello, si disegnano in 3D e arrivano nella richiesta
-const val = () => { const v = { ...stato.v[stato.tipo] }; limiti(stato.tipo, v); return v; };
+const val = (o = stato) => { const v = { ...o.v[o.tipo] }; limiti(o.tipo, v); return v; };
 const tonda = (f, n) => f.u === 'mm' || f.u === '°' ? +n.toFixed(2) : Math.round(n); // sezioni e apertura: solo numeri interi
-const dati = () => {
-  const v = val();
-  return PRODOTTI[stato.tipo].campi.filter(f => f.k !== 'a').map(f => f.zero && !v[f.k] ? f.zero : f.u ? `${f.nome.toLowerCase()} ${nf(v[f.k], 2)}${f.u === '°' ? '°' : ' ' + f.u}` : `${v[f.k]} ${f.nome.toLowerCase()}`).join(', ') + `, finitura ${stato.fin}`;
+const dati = (o = stato) => {
+  const v = val(o);
+  return PRODOTTI[o.tipo].campi.filter(f => f.k !== 'a').map(f => f.zero && !v[f.k] ? f.zero : f.u ? `${f.nome.toLowerCase()} ${nf(v[f.k], 2)}${f.u === '°' ? '°' : ' ' + f.u}` : `${v[f.k]} ${f.nome.toLowerCase()}`).join(', ') + `, finitura ${o.fin}`;
 };
-const codice = (settore = stato.settore) => '#' + new URLSearchParams({ ...(stato.tipo === 'custom' ? { p: 'custom' } : { p: stato.tipo, fin: stato.fin, ...val() }), ...(settore && { settore }) });
+const codice = (settore = stato.settore, o = stato) => '#' + new URLSearchParams({ ...(o.tipo === 'custom' ? { p: 'custom' } : { p: o.tipo, fin: o.fin, ...val(o) }), ...(settore && { settore }) });
+// Che cosa c'e' in un indirizzo: un pezzo (#p=tubo&D=40...), un componente da descrivere (#p=custom) o dei bastoni (#b=gold&l=150)
+const capisci = h => {
+  const q = new URLSearchParams(h.slice(1)), p = q.get('p') || '', b = q.get('b') || '', settore = q.get('settore') || '';
+  if (Object.keys(BASTONI).includes(b)) return { tipo: 'bastone', b, l: cm(q.get('l')) };
+  if (p === 'custom') return { tipo: p, settore };
+  if (!Object.keys(PRODOTTI).includes(p)) return null;
+  const v = {}; PRODOTTI[p].campi.forEach(f => { const n = parseFloat(q.get(f.k)); v[f.k] = isNaN(n) ? f.val : tonda(f, Math.min(f.max, Math.max(f.min, n))); });
+  return { tipo: p, settore, fin: q.get('fin') === 'opaca' ? 'opaca' : 'lucida', v: { [p]: v } };
+};
 const leggi = h => {
-  const q = new URLSearchParams(h.slice(1)), p = q.get('p') || '';
-  if (p !== 'custom' && !Object.keys(PRODOTTI).includes(p)) return false;
-  stato.tipo = p; stato.settore = q.get('settore') || '';
-  if (p !== 'custom') {
-    stato.fin = q.get('fin') === 'opaca' ? 'opaca' : 'lucida';
-    PRODOTTI[p].campi.forEach(f => { const n = parseFloat(q.get(f.k)); if (!isNaN(n)) stato.v[p][f.k] = tonda(f, Math.min(f.max, Math.max(f.min, n))); });
-  }
-  return stato.scelto = true;
+  const o = capisci(h); if (!o || o.b) return false;
+  if (o.v) { stato.fin = o.fin; stato.v[o.tipo] = o.v[o.tipo]; }
+  stato.tipo = o.tipo; stato.settore = o.settore; return stato.scelto = true;
 };
 // Memoria della scheda: rcs = scelta per il preventivo, rcs-ultimo = ultime misure viste nel configuratore
 const metti = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} }, prendi = k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } };
-// I link con data-conf portano con se' il prodotto scelto; data-conf="industria" aggiunge il settore
+/* ---- Condividi: il link riapre lo stesso pezzo. Dove il telefono non ha il suo pannello, si copia ---- */
+const condividi = async (b, link, titolo) => {
+  const s = b.querySelector('span'), era = b.dataset.era || (b.dataset.era = s.textContent), url = new URL(link, location.href).href;
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) try { return await navigator.share({ title: titolo, url }); } catch (e) { if (e.name === 'AbortError') return; }
+  let ok = true; try { await navigator.clipboard.writeText(url); } catch (e) { const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } t.remove(); b.focus({ preventScroll: true }); }
+  b.setAttribute('aria-live', 'polite'); s.textContent = ok ? 'Link copiato' : 'Copia non riuscita'; clearTimeout(b.torna); b.torna = setTimeout(() => { s.textContent = era; }, 2600);
+};
+
+/* ---- Richiesta: gli articoli messi insieme finora, finche' la scheda resta aperta ---- */
+// rcs-lista = { v: [{ c: indirizzo dell'articolo, q: quantita' }], i: posto del pezzo che si sta scegliendo nel configuratore (v.length: uno nuovo, -1: nessuno) }
+const richiesta = () => { try { const r = JSON.parse(prendi('rcs-lista')); if (Array.isArray(r.v)) return r; } catch (e) {} return { v: [], i: -1 }; };
+// Quanti articoli ci sono: un numero accanto a Preventivo, in tutte le pagine
+const conta = (n = richiesta().v.length) => $$('.top .cta, .tab a[href*="preventivo"]').forEach(a => {
+  let b = a.querySelector('.quanti'); if (!b) { b = document.createElement('b'); b.className = 'quanti'; a.append(b); }
+  b.hidden = !n; b.innerHTML = n ? `${n}<span class="nv"> ${n === 1 ? 'articolo' : 'articoli'} nella richiesta</span>` : '';
+});
+const tieni = r => { metti('rcs-lista', JSON.stringify(r)); conta(r.v.length); };
+// Due voci uguali diventano una sola, con le quantita' sommate
+const aggiungi = (c, q) => {
+  const r = richiesta(), x = r.v.find(y => y.c === c);
+  if (x && /^\d+$/.test(x.q)) x.q = String(+x.q + +q); else { if (r.i === r.v.length) r.i++; r.v.push({ c, q: String(q) }); }
+  tieni(r);
+};
+conta(); addEventListener('pageshow', e => { if (e.persisted) conta(); });
+// I link con data-conf portano con se' il prodotto scelto; data-conf="industria" aggiunge il settore.
+// Se nella richiesta ci sono solo bastoni, un tubo appena guardato nel configuratore non ci finisce da solo passando da un'altra pagina
 const ricorda = () => {
-  $$('[data-conf]').forEach(a => { const s = a.dataset.conf; a.setAttribute('href', a.getAttribute('href').split('#')[0] + (stato.scelto || a.closest('.pannello') ? codice(s || undefined) : s ? '#p=custom&settore=' + s : '')); });
+  const r = richiesta(), porta = stato.scelto && ($('#c3d') || r.i >= 0 || !r.v.length);
+  $$('[data-conf]').forEach(a => {
+    const s = a.dataset.conf, dove = a.getAttribute('href').split('#')[0], suo = a.closest('.pannello') || (/preventivo/.test(dove) ? porta : stato.scelto);
+    a.setAttribute('href', dove + (suo ? codice(s || undefined) : s ? '#p=custom&settore=' + s : ''));
+  });
   if (!stato.scelto) return;
   metti('rcs', codice()); if (stato.tipo !== 'custom') metti('rcs-ultimo', codice());
 };

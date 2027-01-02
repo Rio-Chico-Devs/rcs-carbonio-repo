@@ -9,6 +9,7 @@ import sys
 
 sys.dont_write_bytecode = True
 import seo  # noqa: E402
+import shop  # noqa: E402
 
 D = pathlib.Path(__file__).resolve().parent.parent / 'nuovo-sito'
 # img: una foto ha NOME (1400 px), -l (2400, schermi grandi), -q (quadrata, telefono), -m (schede), -t (tessere).
@@ -73,7 +74,7 @@ SETTORI = {
         title='Tubi in carbonio per attrezzature sportive | RCS',
         desc='Tubi in carbonio per bastoni da sci e skiroll, pagaie, telai e attrezzi. Forniture su misura per produttori di articoli sportivi.',
         h1='Tubi in carbonio per attrezzature sportive', lead='Forniamo tubi ai produttori di attrezzature, sviluppati anche con gli atleti che li usano in gara.',
-        fascia=('bastoni', 2100, 900, 1000, 750, 'Fila di bastoni gialli con le scritte Platinum e Made in Italy', 'Bastoni RCS Platinum'),
+        fascia=('bastoni', 2100, 900, 1000, 750, 'Fila di bastoni gialli con le scritte Platinum e Made in Italy', '<a href="shop.html#platinum">Bastoni RCS Platinum<b>Vedi nello Shop</b></a>'),
         h2='Che cosa produciamo per i marchi sportivi',
         voci=[('Sci di fondo e skiroll', 'Tubi per bastoni leggeri e rigidi, che trasmettono bene la spinta.'),
               ('Kayak e canoa', 'Tubi per pagaie, con la flessione adatta alla disciplina.'),
@@ -83,7 +84,7 @@ SETTORI = {
         prodotti=[('conico', 'Bastone da sci', 'Ø 16–10 mm, lungo 1,5 m', 'D=16&d=10&s=1&L=1500'), ('tubo', 'Tubo per pagaia', 'Ø 30 mm, lungo 2 m', 'D=30&s=1.5&L=2000'), ('telescopico', 'Bastone da trekking', '3 sezioni da 50 cm', 'D=20&s=1&n=3&L=500&a=70'), ('tubo', 'Tubo per telaio', 'Ø 35 mm, lungo 60 cm', 'D=35&s=1.5&L=600')],
         faq=[('Fornite tubi per un marchio, in serie?', 'Sì. Definiamo insieme diametro, rigidità, peso e finitura, provi il prototipo sull’attrezzo e poi avviamo la produzione delle quantità concordate.'),
              ('Si può scegliere quanto flette il tubo?', 'Sì, entro i limiti della geometria: orientamento delle fibre, spessore e diametro cambiano la risposta. Descrivici l’uso e il comportamento che cerchi.'),
-             ('Vendete anche attrezzi finiti?', 'Il nostro lavoro principale è produrre tubi e componenti per chi costruisce attrezzature. Se hai un progetto particolare, scrivici lo stesso.')]),
+             ('Vendete anche attrezzi finiti?', 'Sì, i nostri bastoni da sci e da trekking: li trovi nello <a href="shop.html">Shop</a>. Per il resto produciamo tubi e componenti per chi costruisce attrezzature.')]),
 }
 e = html.escape
 
@@ -143,12 +144,12 @@ def fascia(s):
 
 
 # ---- le parti che parlano di tutti i settori ----
-piede = re.sub(r'(<nav aria-label="Pagine dei settori">).*?(</nav>)', lambda m: m[1] + ''.join(f'<a href="{k}.html">{s["voce"]}</a>' for k, s in SETTORI.items()) + m[2], piede)
+piede = re.sub(r'(<nav aria-label="Settori e Shop">).*?(</nav>)', lambda m: m[1] + ''.join(f'<a href="{k}.html">{s["voce"]}</a>' for k, s in SETTORI.items()) + '<a href="shop.html">Shop</a>' + m[2], piede)
 piede = re.sub(r'(<div class="legale">\s*)(?:<nav class="social".*?</nav>\s*)?', lambda m: m[1] + seo.social(), piede, flags=re.S)
 for f in ('index', 'settori', 'azienda', 'preventivo', 'privacy', 'termini'):
     p = D / f'{f}.html'
     t = p.read_text(encoding='utf8')
-    for pezzo in (r'<nav aria-label="Pagine dei settori">.*?</nav>', r'<div class="legale">.*?</div>'):  # la riga legale si scrive in settori.html
+    for pezzo in (r'<nav aria-label="Settori e Shop">.*?</nav>', r'<div class="legale">.*?</div>'):  # la riga legale si scrive in settori.html
         t = re.sub(pezzo, lambda m: re.search(pezzo, piede, re.S)[0], t, flags=re.S)
     p.write_text(t, encoding='utf8')
 dentro('settori.html', 'schede', '\n' + '\n'.join(scheda(k, s, i == 0) for i, (k, s) in enumerate(SETTORI.items())) + '\n')
@@ -156,10 +157,11 @@ dentro('index.html', 'settori', '\n' + '\n'.join(tessera(k, s) for k, s in SETTO
 p = D / 'preventivo.js'
 p.write_text(re.sub(r'const SETTORI = \{.*?\};', 'const SETTORI = { ' + ', '.join(f"{k}: '{s['nome'].lower()}'" for k, s in SETTORI.items()) + ' };', p.read_text(encoding='utf8'), count=1), encoding='utf8')
 
+shop.scrivi(base, piede)
 for k, s in SETTORI.items():
     prev = f'preventivo.html#p=custom&amp;settore={k}" data-conf="{k}'
     ld = [{'@context': 'https://schema.org', '@type': 'Service', 'name': s['h1'], 'description': s['desc'], 'areaServed': 'IT', 'url': seo.SITO + f'/{k}.html', 'provider': {'@type': 'Organization', '@id': seo.ID, 'name': 'RCS Carbonio', 'url': seo.SITO + '/'}},
-          {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': d, 'acceptedAnswer': {'@type': 'Answer', 'text': r}} for d, r in s['faq']]}]
+          {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': d, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', r)}} for d, r in s['faq']]}]
     nl = '\n'
     suo_piede = piede.replace('href="preventivo.html" data-conf', f'href="preventivo.html#p=custom&amp;settore={k}" data-conf="{k}"')
     (D / f'{k}.html').write_text(f'''<!DOCTYPE html>

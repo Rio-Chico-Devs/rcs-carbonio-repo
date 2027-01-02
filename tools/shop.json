@@ -1,0 +1,38 @@
+{
+  "_come_si_usa": "I bastoni dello Shop. prezzo: euro al paio, IVA inclusa (es. 180); vuoto = 'Prezzo su richiesta'. manca: che cosa resta da inserire, in giallo sul sito; vuoto lo toglie. dettagli: una frase per impugnatura, fusto e puntale, anche vuota. parte: lunghezza in cm da cui partono i tasti - e +. Le immagini sono spiegate in tools/shop.py. Dopo ogni modifica: python3 tools/settori.py",
+  "primo": "platinum",
+  "bastoni": {
+    "trekking": {
+      "nome": "Trekking",
+      "testo": "Per camminare, in montagna e non solo.",
+      "prezzo": "",
+      "manca": "Immagine provvisoria: mancano foto, caratteristiche e prezzo",
+      "dettagli": ["", "In fibra di carbonio.", ""],
+      "parte": 120
+    },
+    "gold": {
+      "nome": "Gold",
+      "testo": "Da sci, con il fusto in fibra di carbonio.",
+      "prezzo": "",
+      "manca": "Immagine provvisoria: mancano foto, caratteristiche e prezzo",
+      "dettagli": ["", "In fibra di carbonio.", ""],
+      "parte": 150
+    },
+    "gold-plus": {
+      "nome": "Gold Plus",
+      "testo": "Da sci, con il fusto in fibra di carbonio.",
+      "prezzo": "",
+      "manca": "Immagine provvisoria: mancano foto, caratteristiche e prezzo",
+      "dettagli": ["", "In fibra di carbonio.", ""],
+      "parte": 150
+    },
+    "platinum": {
+      "nome": "Platinum",
+      "testo": "Da sci, giallo fluo in alto e carbonio a vista in basso.",
+      "prezzo": "",
+      "manca": "Immagine ricostruita: mancano foto intera, caratteristiche e prezzo",
+      "dettagli": ["In sughero, con il laccio.", "In fibra di carbonio, fatto in Italia.", ""],
+      "parte": 150
+    }
+  }
+}

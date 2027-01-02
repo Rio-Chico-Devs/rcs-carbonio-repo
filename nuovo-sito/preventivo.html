@@ -36,6 +36,7 @@
 <svg class="icone" aria-hidden="true">
   <symbol id="i-prodotti" viewBox="0 0 24 24"><path d="M4 15.5 15.5 4a3 3 0 0 1 4.5 4.5L8.5 20A3 3 0 0 1 4 15.500Z"/><circle cx="6.200" cy="17.800" r="1"/></symbol>
   <symbol id="i-settori" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M6 8h12l1.200 12H4.800Z"/><path d="M9 10.500V7a3 3 0 0 1 6 0v3.500"/></symbol>
   <symbol id="i-azienda" viewBox="0 0 24 24"><path d="M4 20V10l5 3v-3l5 3V5h6v15Z"/></symbol>
   <symbol id="i-preventivo" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></symbol>
   <symbol id="i-tel" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3Z"/></symbol>
@@ -43,11 +44,11 @@
 
 <header class="top vetro">
   <a class="logo" href="index.html" aria-label="RCS Carbonio, inizio"><img src="img/logo.webp" alt="RCS Carbonio" width="68" height="34"></a>
-  <nav aria-label="Principale"><a href="index.html" data-conf>Prodotti</a><a href="settori.html">Settori</a><a href="azienda.html">Azienda</a></nav>
+  <nav aria-label="Principale"><a href="index.html" data-conf>Prodotti</a><a href="settori.html">Settori</a><a href="shop.html">Shop</a><a href="azienda.html">Azienda</a></nav>
   <a class="tondo tel" href="tel:+390434185232" aria-label="Chiama 0434 185232"><svg aria-hidden="true"><use href="#i-tel"/></svg></a>
   <a class="btn cta" href="preventivo.html" data-conf>Preventivo</a>
 </header>
-<nav class="tab vetro" aria-label="Pagine"><a href="index.html" data-conf><svg aria-hidden="true"><use href="#i-prodotti"/></svg>Prodotti</a><a href="settori.html"><svg aria-hidden="true"><use href="#i-settori"/></svg>Settori</a><a href="azienda.html"><svg aria-hidden="true"><use href="#i-azienda"/></svg>Azienda</a><a href="preventivo.html" data-conf class="qui" aria-current="page"><svg aria-hidden="true"><use href="#i-preventivo"/></svg>Preventivo</a></nav>
+<nav class="tab vetro" aria-label="Pagine"><a href="index.html" data-conf><svg aria-hidden="true"><use href="#i-prodotti"/></svg>Prodotti</a><a href="settori.html"><svg aria-hidden="true"><use href="#i-settori"/></svg>Settori</a><a href="shop.html"><svg aria-hidden="true"><use href="#i-shop"/></svg>Shop</a><a href="azienda.html"><svg aria-hidden="true"><use href="#i-azienda"/></svg>Azienda</a><a href="preventivo.html" data-conf class="qui" aria-current="page"><svg aria-hidden="true"><use href="#i-preventivo"/></svg>Preventivo</a></nav>
 
 <main id="contenuto" tabindex="-1">
 <section id="preventivo">
@@ -56,11 +57,13 @@
     <form class="vetro" id="modulo" method="post" enctype="multipart/form-data" data-prova>
       <h1>Chiedi un preventivo</h1>
       <div class="parte">
-      <div class="riepilogo"><img id="rImg" src="img/componenti.webp" alt="" width="76" height="60"><strong id="rNome">Che cosa ti serve?</strong><span id="rDati">Scegli un prodotto o descrivilo qui sotto.</span><p><a href="index.html" data-conf>Scegli un prodotto</a><button type="button" id="rTogli" hidden>Togli</button></p></div>
-      <fieldset><legend>Tipo di fornitura</legend>
+      <!-- Gli articoli li scrive preventivo.js: questo e' il caso senza nessun prodotto scelto -->
+      <ul id="pezzi" aria-label="Articoli della richiesta"><li class="riepilogo"><img src="img/componenti.webp" alt="" width="76" height="60"><strong>Che cosa ti serve?</strong><span>Scegli un prodotto o descrivilo qui sotto.</span><div class="qta"><div><label><span>Quantità <span class="unita">(pezzi)</span> <i aria-hidden="true">*</i></span><input id="f-qta" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Anche indicativa" required></label></div></div><p><a href="index.html">Scegli un prodotto</a><a href="shop.html">Bastoni</a></p></li></ul>
+      <p id="avviso" role="status"></p>
+      <p class="aggiungi" hidden><span>Aggiungi</span><a href="index.html" id="altro">Un altro pezzo</a><a href="shop.html">Bastoni</a></p>
+      <fieldset id="tipo"><legend>Tipo di fornitura</legend>
         <div class="seg tre"><label><input type="radio" name="fornitura" value="Prototipo"><span>Prototipo</span></label><label><input type="radio" name="fornitura" value="Serie" checked><span>Serie</span></label><label><input type="radio" name="fornitura" value="Continuativa"><span>Continuativa</span></label></div></fieldset>
-      <div class="due allega">
-        <div><label><span>Quantità <span id="qUnita">(pezzi)</span> <i aria-hidden="true">*</i></span><input id="f-qta" name="quantita" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Anche indicativa" required></label></div>
+      <div class="allega" id="disegni">
         <div><label class="file"><span>Disegni <small>(facoltativo)</small></span><input id="f-file" name="disegno[]" type="file" multiple><span class="scegli"><b>Scegli file</b><span>PDF, STEP, DXF, foto</span></span></label></div>
         <ul id="fLista" aria-live="polite"></ul>
       </div>
@@ -78,7 +81,7 @@
       <p id="esito" role="alert"></p>
       <button class="btn largo" id="invia">Invia richiesta</button>
       <noscript><p>Per usare il modulo attiva JavaScript, oppure scrivi a <a href="mailto:grazianorusalen@live.it">grazianorusalen@live.it</a> o chiama lo <a href="tel:+390434185232">0434 185232</a>.</p></noscript>
-      <p class="dopo">Leggiamo la richiesta, valutiamo la fattibilità e ti ricontattiamo per il preventivo.</p>
+      <p class="dopo" id="poi">Leggiamo la richiesta, valutiamo la fattibilità e ti ricontattiamo per il preventivo.</p>
       </div>
     </form>
     <div class="vetro fatto" id="fatto" hidden>

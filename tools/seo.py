@@ -9,7 +9,7 @@ SITO = 'https://www.rcscarbonio.com'  # e' il dominio scritto sull'insegna e sui
 D = pathlib.Path(__file__).resolve().parent.parent / 'nuovo-sito'
 ID = SITO + '/#azienda'
 # pagina: (nome nel percorso, pagina superiore)
-PAGINE = {'index': ('RCS Carbonio', None), 'settori': ('Settori', 'index'), 'azienda': ('Azienda', 'index'), 'preventivo': ('Preventivo', 'index'), 'privacy': ('Privacy e cookie', 'index'), 'termini': ('Termini e condizioni', 'index')}
+PAGINE = {'index': ('RCS Carbonio', None), 'settori': ('Settori', 'index'), 'shop': ('Shop', 'index'), 'azienda': ('Azienda', 'index'), 'preventivo': ('Preventivo', 'index'), 'privacy': ('Privacy e cookie', 'index'), 'termini': ('Termini e condizioni', 'index')}
 NASCOSTE = {'privacy', 'termini'}  # si possono aprire, ma non servono nei risultati di Google
 GIORNI = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 AZIENDA = {

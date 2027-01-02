@@ -72,6 +72,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tipo) { stato.scelto = true; apri(b.dataset.tipo); }
   if (b.dataset.passo) { if (ripetuti && e.detail) ripetuti = 0; else passo(diChi(b), +b.dataset.passo); }
+  if (b.id === 'condividi') condividi(b, location.href.split('#')[0] + codice(''), `${PRODOTTI[stato.tipo].nome} in carbonio, RCS Carbonio`);
   if (b.dataset.fin) { stato.fin = b.dataset.fin; stato.scelto = true; ricalcola(); }
 });
 
