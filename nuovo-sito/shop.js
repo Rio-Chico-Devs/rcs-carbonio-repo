@@ -5,7 +5,7 @@ const shop = $('#shop'), schede = $$('.bastone'), scelte = $$('.rastrelliera a')
 /* ---- Modello scelto: sta nell'indirizzo, #gold oppure #b=gold&l=150 quando arriva da un link ---- */
 let qui = '';
 const scegli = (k, nuovo) => {
-  qui = k; shop.classList.add('pronto'); schede.forEach(s => { s.hidden = s.id !== k; });
+  qui = k; shop.classList.add('pronto'); shop.classList.toggle('vuoto', FIGURE[k] !== k); schede.forEach(s => { s.hidden = s.id !== k; });
   scelte.forEach(a => { const on = a.hash === '#' + k; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   if (nuovo) try { history.replaceState(history.state, '', '#' + k); } catch (e) {}
 };
@@ -51,8 +51,9 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
   $('.rastrelliera').addEventListener('pointermove', e => {
     const a = e.target.closest('a'), i = a && a.querySelector('img'), r = i && i.getBoundingClientRect();
     if (e.pointerType !== 'mouse' || !r || r.width < r.height * 3 || e.clientX < r.left || e.clientX > r.right) return via();
-    const k = a.hash.slice(1), asse = r.top + r.height * .382, m = lente.offsetWidth / 2, y = asse + (e.clientY - asse) * .6 - r.top; // resta sempre vicino al bastone
-    if (lente.dataset.k !== k) { lente.dataset.k = k; lente.style.backgroundImage = `url(img/b-${k}-o.webp),linear-gradient(160deg,#fff,#e6ecf0)`; }
+    const k = a.hash.slice(1); if (FIGURE[k] !== k) return via(); // modello ancora senza foto
+    const asse = r.top + r.height * .617, m = lente.offsetWidth / 2, y = asse + (e.clientY - asse) * .6 - r.top; // resta sempre vicino al bastone
+    if (lente.dataset.k !== k) { lente.dataset.k = k; lente.style.backgroundImage = `url(img/b-${k}-o${devicePixelRatio > 1.2 ? 'l' : ''}.webp),linear-gradient(160deg,#fff,#e6ecf0)`; }
     lente.hidden = false; const R = lente.offsetWidth / 2 || m;
     lente.style.backgroundSize = `${r.width * ZOOM}px ${r.height * ZOOM}px,auto`; lente.style.backgroundPosition = `${R - (e.clientX - r.left) * ZOOM}px ${R - y * ZOOM}px,0 0`;
     lente.style.transform = `translate(${e.clientX - R}px,${e.clientY - R}px)`;
@@ -80,7 +81,7 @@ const misura = () => {
   area = [l, t, r.width - 2 * l, r.height - t - b]; const k = Math.min(area[2] / (img.naturalWidth || 1), area[3] / (img.naturalHeight || 1)); base = [(img.naturalWidth || 1) * k, (img.naturalHeight || 1) * k]; posa();
 };
 const guarda = n => {
-  parte = n; s = 1; x = y = 0; const inPiedi = innerHeight > innerWidth, src = n ? `img/b-${qui}-${n}l.webp` : `img/b-${qui}${inPiedi ? '' : '-o'}.webp`;
+  parte = n; s = 1; x = y = 0; const inPiedi = innerHeight > innerWidth, src = n ? `img/b-${qui}-${n}l.webp` : `img/b-${qui}-${inPiedi ? '' : 'o'}l.webp`;
   $('#fNome').textContent = BASTONI[qui]; $('#fVista').textContent = NOMI[n]; img.alt = `${BASTONI[qui]}, ${NOMI[n].toLowerCase()}`; tavolo.classList.toggle('piena', !!n);
   foto.querySelectorAll('[data-parte]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.parte === n)));
   if (img.getAttribute('src') !== src) { img.style.opacity = 0; img.src = src; } else misura();

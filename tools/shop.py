@@ -1,9 +1,11 @@
 # Pagina Shop. Si lancia con: python3 tools/settori.py (che chiama questo file). Nomi, testi e prezzi stanno in tools/shop.json.
 # Immagini di un bastone in nuovo-sito/img/, con sfondo trasparente (K = la sua chiave in shop.json):
-#   b-K.webp            intero in piedi, impugnatura in alto, 408x4548 (3 px per mm)    telefono
-#   b-K-o.webp, -om     intero sdraiato, impugnatura a sinistra, 4560x330 e la meta'     computer
-#   b-K-t.webp          solo la parte alta, 306x1050                                     scelta del modello su telefono
-#   b-K-1, -2, -3.webp  impugnatura, fusto e puntale da vicino, quadrate; -1l, -2l, -3l le stesse piu' grandi, per la vista a tutto schermo
+#   b-K.webp            intero in piedi, impugnatura in alto, 350x4560; asse del fusto a 134 px da sinistra    telefono
+#   b-K-o.webp, -om     intero sdraiato, impugnatura a sinistra, 4560x350 e la meta'; asse a 216 px dall'alto   computer
+#   b-K-t.webp          solo la parte alta, 350x1050                                     scelta del modello su telefono
+#   b-K-1, -2, -3.webp  impugnatura, fusto e puntale da vicino, quadrate
+#   b-K-l, -ol, -1l, -2l, -3l  le stesse piu' grandi, per la vista a tutto schermo
+# Finche' le foto di un modello non ci sono ("foto": false) al loro posto si usa la sagoma: b-sagoma.webp, -o, -om, -t, -1.
 import html
 import json
 import pathlib
@@ -21,13 +23,17 @@ PARTI = [('Impugnatura', 'l’impugnatura'), ('Fusto', 'il fusto'), ('Puntale', 
 e = html.escape
 
 
+def fig(k):
+    return f'img/b-{k if BASTONI[k]["foto"] else "sagoma"}'
+
+
 def ico(n):
     return f'<svg aria-hidden="true"><use href="#i-{n}"/></svg>'
 
 
 def scelta(k, b):
-    return (f'    <a href="#{k}"{" class=on aria-current=true" if k == DATI["primo"] else ""}><span>{b["nome"]}</span><picture><source media="{LARGO}" srcset="img/b-{k}-om.webp 2280w, img/b-{k}-o.webp 4560w" sizes="88vw" width="2280" height="165">'
-            f'<img src="img/b-{k}-t.webp" alt="" width="306" height="1050"></picture></a>').replace('class=on aria-current=true', 'class="on" aria-current="true"')
+    return (f'    <a href="#{k}"{" class=on aria-current=true" if k == DATI["primo"] else ""}><span>{b["nome"]}{"" if b["foto"] else "<small><mark>foto in arrivo</mark></small>"}</span><picture><source media="{LARGO}" srcset="{fig(k)}-om.webp 2280w, {fig(k)}-o.webp 4560w" sizes="88vw" width="2280" height="175">'
+            f'<img src="{fig(k)}-t.webp" alt="" width="350" height="1050"></picture></a>').replace('class=on aria-current=true', 'class="on" aria-current="true"')
 
 
 def lente(k, b, n):
@@ -46,7 +52,10 @@ def campo(k, sigla, nome, attr, meno, piu):
 def scheda(k, b):
     n = b['nome']
     prezzo = f'<strong>€&nbsp;{b["prezzo"]}</strong> al paio, IVA inclusa' if b['prezzo'] else 'Prezzo su richiesta'
-    return f'''  <article class="bastone" id="{k}"{'' if k == DATI['primo'] else ' hidden'}>
+    asta = (f'<button type="button" class="asta" data-vista="0" aria-label="Guarda {n} a tutto schermo"><img src="img/b-{k}.webp" alt="Bastone in carbonio RCS {n}" loading="lazy" width="350" height="4560">{ico("ingrandisci")}</button>\n    <button type="button" class="intero vetro" data-vista="0">{ico("ingrandisci")}Ingrandisci</button>'
+            if b['foto'] else '<div class="asta"><img src="img/b-sagoma.webp" alt="" loading="lazy" width="350" height="4560"></div>')
+    lenti = '\n    <div class="lenti">\n' + '\n'.join(lente(k, b, i) for i in range(3)) + '\n    </div>' if b['foto'] else ''
+    return f'''  <article class="bastone{'' if b['foto'] else ' senza'}" id="{k}"{'' if k == DATI['primo'] else ' hidden'}>
     <div class="ordine vetro">
       <div class="nome"><h2>{n}</h2><p>{b['testo']}</p>{f'<p class="manca"><mark>{b["manca"]}</mark></p>' if b['manca'] else ''}</div>
       <div class="quanto vetro">
@@ -59,10 +68,7 @@ def scheda(k, b):
       <p class="dopo">Non sai la lunghezza? Lasciala vuota, la scegliamo insieme. Qui non si paga: ti rispondiamo con prezzo e disponibilità.</p>
       <button type="button" class="manda" data-condividi>{ico('condividi')}<span>Condividi</span></button>
     </div>
-    <button type="button" class="asta" data-vista="0" aria-label="Guarda {n} a tutto schermo"><img src="img/b-{k}.webp" alt="Bastone in carbonio RCS {n}" loading="lazy" width="408" height="4548">{ico('ingrandisci')}</button>
-    <div class="lenti">
-{chr(10).join(lente(k, b, i) for i in range(3))}
-    </div>
+    {asta}{lenti}
   </article>'''
 
 
@@ -86,7 +92,7 @@ def scrivi(base, piede):
 <meta name="description" content="{e(DESC)}">
 <!-- seo --><!-- /seo -->
 <link rel="stylesheet" href="style.css">
-<noscript><style>.manda,.quanto .campo,.asta svg,.lente svg,#spia{{display:none}}.bastone[hidden]{{display:grid!important}}.bastone{{scroll-margin-top:90px}}</style></noscript>
+<noscript><style>.manda,.intero,.quanto .campo,.asta svg,.lente svg,#spia{{display:none}}.bastone[hidden]{{display:grid!important}}.bastone{{scroll-margin-top:90px}}</style></noscript>
 </head>
 {corpo}<main id="contenuto" tabindex="-1">
 <section id="shop" data-primo="{DATI['primo']}">
@@ -117,6 +123,7 @@ def scrivi(base, piede):
 ''', encoding='utf8')
     f = D / 'dati.js'
     riga = lambda c: '{ ' + ', '.join((k if k.isidentifier() else f"'{k}'") + f": '{b[c]}'" for k, b in BASTONI.items()) + ' }'
-    t, n = re.subn(r'const BASTONI = \{.*?\};', lambda _: f"const BASTONI = {riga('nome')}, PREZZI = {riga('prezzo')};", f.read_text(encoding='utf8'))
+    figure = '{ ' + ', '.join((k if k.isidentifier() else f"'{k}'") + f": '{k if b['foto'] else 'sagoma'}'" for k, b in BASTONI.items()) + ' }'
+    t, n = re.subn(r'const BASTONI = \{.*?\};', lambda _: f"const BASTONI = {riga('nome')}, PREZZI = {riga('prezzo')}, FIGURE = {figure};", f.read_text(encoding='utf8'))
     assert n == 1
     f.write_text(t, encoding='utf8')

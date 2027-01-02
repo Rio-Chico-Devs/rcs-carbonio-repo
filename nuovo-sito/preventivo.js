@@ -11,7 +11,7 @@ let file = [], inCorso = false, inviata;
 const virgola = n => String(n).replace('.', ','), grande1 = s => s && s[0].toUpperCase() + s.slice(1);
 const leggiVoce = x => {
   const o = capisci(x.c) || { tipo: 'custom' }, s = Object.keys(SETTORI).includes(o.settore) ? SETTORI[o.settore] : '';
-  if (o.b) return { ...x, ...o, nome: 'Bastoni ' + BASTONI[o.b], misure: o.l ? virgola(o.l) + ' cm' : 'lunghezza da scegliere', foto: `img/b-${o.b}-2.webp`, pagina: 'shop.html' + x.c, vai: 'Vedi' };
+  if (o.b) return { ...x, ...o, nome: 'Bastoni ' + BASTONI[o.b], misure: o.l ? virgola(o.l) + ' cm' : 'lunghezza da scegliere', foto: `img/b-${FIGURE[o.b]}-1.webp`, pagina: 'shop.html' + x.c, vai: 'Vedi' };
   if (o.tipo === 'custom') return { ...x, settore: s, libero: true, nome: 'Componente su misura', misure: '', foto: 'img/componenti.webp', pagina: 'index.html', vai: 'Scegli un prodotto' };
   return { ...x, settore: s, nome: PRODOTTI[o.tipo].nome, misure: dati(o), foto: `img/p-${o.tipo}.webp`, pagina: 'index.html' + x.c, vai: 'Modifica' };
 };

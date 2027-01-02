@@ -17,7 +17,7 @@ const PRODOTTI = {
 };
 
 /* ---- Bastoni dello Shop: questa riga la scrive tools/shop.py ---- */
-const BASTONI = { trekking: 'Trekking', gold: 'Gold', 'gold-plus': 'Gold Plus', platinum: 'Platinum' }, PREZZI = { trekking: '', gold: '', 'gold-plus': '', platinum: '' };
+const BASTONI = { platinum: 'Platinum', 'gold-plus': 'Gold Plus', gold: 'Gold', trekking: 'Trekking' }, PREZZI = { platinum: '', 'gold-plus': '', gold: '', trekking: '' }, FIGURE = { platinum: 'platinum', 'gold-plus': 'sagoma', gold: 'sagoma', trekking: 'sagoma' };
 // La lunghezza si puo' scrivere come viene: 155 - 1,55 m - 1550 mm
 const cm = t => { let n = parseFloat(String(t ?? '').replace(',', '.')); if (n < 3) n *= 100; if (n > 500) n /= 10; n = Math.round(n * 2) / 2; return n >= 50 && n <= 250 ? n : 0; };
 const bastone = (b, l) => '#' + new URLSearchParams({ b, ...(l && { l }) });

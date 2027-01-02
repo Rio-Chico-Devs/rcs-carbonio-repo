@@ -74,7 +74,7 @@ SETTORI = {
         title='Tubi in carbonio per attrezzature sportive | RCS',
         desc='Tubi in carbonio per bastoni da sci e skiroll, pagaie, telai e attrezzi. Forniture su misura per produttori di articoli sportivi.',
         h1='Tubi in carbonio per attrezzature sportive', lead='Forniamo tubi ai produttori di attrezzature, sviluppati anche con gli atleti che li usano in gara.',
-        fascia=('bastoni', 2100, 900, 1000, 750, 'Fila di bastoni gialli con le scritte Platinum e Made in Italy', '<a href="shop.html#platinum">Bastoni RCS Platinum<b>Vedi nello Shop</b></a>'),
+        fascia=('bastoni', 2100, 900, 1000, 750, 'Fila di bastoni gialli con le scritte Platinum e Made in Italy', '<a href="shop.html">I nostri bastoni<b>Vedi nello Shop</b></a>'),
         h2='Che cosa produciamo per i marchi sportivi',
         voci=[('Sci di fondo e skiroll', 'Tubi per bastoni leggeri e rigidi, che trasmettono bene la spinta.'),
               ('Kayak e canoa', 'Tubi per pagaie, con la flessione adatta alla disciplina.'),
